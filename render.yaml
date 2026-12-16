@@ -1,0 +1,9 @@
+# Hosting on Render.com (free): Dashboard → New → Blueprint → pick this repo → Apply.
+services:
+  - type: web
+    name: bela-turnir
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /ping

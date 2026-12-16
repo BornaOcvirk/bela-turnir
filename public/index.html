@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bela turnir">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="suits/H.png">
+<link rel="apple-touch-icon" href="suits/H.png">
+<title>Bela turnir</title>
+<style>
+@font-face{font-family:VT;src:url(vt323.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:VT;src:url(vt323-ext.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+2C60-2C7F}
+/* the Bela blok's dark theme in pixels: near-black sheet, light ink, bottle green, red; old names kept:
+   --abyss page, --panel card, --ring outline, --cyan the green (text), --green filled buttons, --pink the red, --gold amber */
+:root{--abyss:#121212;--deep:#262626;--panel:#1a1a1a;--ring:#4a4a46;--ink:#ececec;--mute:#9a9a9a;--cyan:#4fa877;--green:#1f5a3c;--on:#fbf8ef;--pink:#ef6b6b;--gold:#e0a24a;--dkcyan:#1f5a3c;--dkpink:#4a1c1c;--dkgold:#6b4a1a;--hl:#1f2a23;
+  --silver:#c9d6e8;--bronze:#d08a4e;--px:0 0 0 2px var(--abyss),0 0 0 4px var(--ring),0 4px 0 4px var(--deep)}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable} /* the page doesn't shift sideways when a scrollbar comes or goes */
+html,body{margin:0;background:var(--abyss);color:var(--ink);-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
+body{font:400 22px/1.15 VT,ui-monospace,monospace;min-height:100vh;-webkit-tap-highlight-color:transparent;
+  background-image:repeating-linear-gradient(transparent 0 34px,#ffffff0a 34px 36px);background-attachment:fixed; /* faint ruled sheet */
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+img{image-rendering:pixelated}
+main{max-width:540px;margin:0 auto;padding:14px 14px 60px}
+main.host{max-width:1400px;padding:24px 32px}
+body.hasmenu main{padding-top:74px}
+h1{font-size:58px;line-height:1;margin:6px 0 4px;color:var(--cyan);text-shadow:3px 3px 0 var(--green);letter-spacing:1px}
+h1.center,.hhead h1{display:table;margin-left:auto;margin-right:auto;border-bottom:8px double var(--cyan);padding-bottom:2px} /* the blok's double underline */
+h2{font-size:34px;font-weight:400;margin:0 0 10px;color:var(--cyan)}
+h3{font-size:26px;font-weight:400;margin:14px 0 6px;color:var(--cyan)}
+p{margin:8px 0}
+.mute{color:var(--mute)}.pink{color:var(--pink)}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.small{font-size:19px}.center{text-align:center}
+.suits{display:flex;gap:6px;justify-content:center}.suit{width:48px;height:48px;vertical-align:middle}.suit.s{width:24px;height:24px;margin-right:6px}.suit.l{width:96px;height:96px}
+.box{background:var(--panel);box-shadow:var(--px);padding:14px 16px;margin:20px 4px}
+.box.ok{box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan),0 4px 0 4px var(--dkcyan)}
+.btn{font:inherit;font-size:25px;color:var(--ink);background:var(--panel);border:0;border-radius:0;padding:8px 14px;cursor:pointer;
+  box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--ring),0 4px 0 4px var(--deep);margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--ring),0 1px 0 4px var(--deep)}
+.btn.main{background:var(--green);color:var(--on);box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan),0 4px 0 4px var(--dkcyan)}
+.btn.on{background:var(--green);color:var(--on);box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan),0 4px 0 4px var(--dkcyan)}
+.btn.red{background:var(--pink);color:var(--abyss);box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--pink),0 4px 0 4px var(--dkpink)}
+.btn:disabled{opacity:.45;cursor:default}
+.wide{width:calc(100% - 8px)}
+.link{font:inherit;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:6px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+input{font:inherit;font-size:28px;background:var(--abyss);color:var(--ink);border:0;border-radius:0;box-shadow:inset 0 0 0 2px var(--ring);padding:8px 10px;width:100%}
+input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--cyan)}
+input.code{text-transform:uppercase;letter-spacing:10px;text-align:center;font-size:44px}
+.cells{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.cells input{width:56px;height:74px;padding:0;font-size:52px;text-align:center;text-transform:uppercase;caret-color:transparent}
+.err{background:var(--dkpink);color:var(--pink);padding:8px 12px;margin:10px 4px;box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--pink)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;padding:4px}
+.chip{background:var(--deep);padding:4px 10px;box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--ring)}
+.chip.me{color:var(--cyan)}.chip.bot{color:var(--mute)}
+.pick{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 8px);text-align:left}
+.big{font-size:96px;line-height:1;color:var(--gold);text-shadow:4px 4px 0 var(--dkgold)}
+.chk{width:21px;height:18px;vertical-align:-2px;margin-right:6px;shape-rendering:crispEdges}
+.req{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.req>span{flex:1 1 100%}.req .btn{flex:1}
+/* score sheet: numbers centred, * and zvanja hang off the right, PAD/ŠTIGLJA on the outer edge of their column */
+.sheet{width:100%;border-collapse:collapse;table-layout:fixed;font-size:28px}
+.sheet th{font-weight:400;font-size:22px;color:var(--mute);padding:4px;border-bottom:2px solid var(--ring)}
+.sheet td{position:relative;text-align:center;padding:3px 4px;border-bottom:2px dashed var(--deep)}
+.sheet td:first-child,.sheet th:first-child{border-right:2px solid var(--ring)}
+.sheet tr.ed{cursor:pointer}.sheet tr.ed:hover td{background:var(--deep)}.sheet tr.editing td{background:var(--hl)}
+.sheet tfoot td{font-size:36px;border-top:2px solid var(--ring);border-bottom:0;color:var(--ink)}
+.sheet .lead{color:var(--gold)}
+.sheet .n{position:relative}.sheet .ex{position:absolute;left:100%;top:0;white-space:nowrap;padding-left:2px;font-size:19px;color:var(--cyan)}
+.sheet td+td .ex{left:auto;right:100%;padding:0 2px 0 0}
+
+.tag{position:absolute;top:50%;transform:translateY(-50%);font-size:16px;padding:0 4px;color:var(--abyss)}.tag.l{left:4px}.tag.r{right:4px}
+.tag.pad{background:var(--pink)}.tag.st{background:var(--gold)}
+/* hand form */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.colh{color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zvs{display:grid;gap:6px;margin-top:8px}.zvs .btn{margin:2px;font-size:22px;padding:6px 4px}
+.preview{text-align:center;font-size:28px;margin:12px 0;color:var(--gold)}
+/* game history menu: square button top right, panel slides in from the right */
+.burger{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:52px;height:52px;z-index:30;display:none;
+  background:var(--panel);border:0;padding:0;cursor:pointer;box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--ring),0 4px 0 4px var(--deep)}
+body.hasmenu .burger{display:block}
+.burger i{position:absolute;left:12px;right:12px;height:4px;background:var(--ink);transition:transform .25s,opacity .2s}
+.burger i:nth-child(1){top:14px}.burger i:nth-child(2){top:24px}.burger i:nth-child(3){top:34px}
+body.menu .burger i:nth-child(1){transform:translateY(10px) rotate(45deg)}body.menu .burger i:nth-child(2){opacity:0}body.menu .burger i:nth-child(3){transform:translateY(-10px) rotate(-45deg)}
+#dwrap{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}
+#drawer{position:absolute;top:0;right:0;bottom:0;width:min(92vw,480px);pointer-events:auto;overflow-y:auto;background:var(--abyss);box-shadow:-4px 0 0 var(--ring);
+  padding:calc(74px + env(safe-area-inset-top)) 14px 40px;transform:translateX(105%);transition:transform .3s ease-out}
+body.menu #drawer{transform:none}
+#shade{position:fixed;inset:0;z-index:19;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s}body.menu #shade{opacity:1;pointer-events:auto}
+/* lobby room */
+.room{position:relative;height:58vh;min-height:320px;margin:16px 4px 8px;cursor:pointer;overflow:hidden;box-shadow:var(--px);
+  background-color:#1f5a3c;background-image:linear-gradient(45deg,#24643f 25%,transparent 25%,transparent 75%,#24643f 75%),linear-gradient(45deg,#24643f 25%,transparent 25%,transparent 75%,#24643f 75%);
+  background-size:40px 40px;background-position:0 0,20px 20px}
+.av{position:absolute;transform:translate(-50%,-100%);transition:left .9s linear,top .9s linear;text-align:center;pointer-events:none;z-index:1}
+.av svg{width:32px;height:40px;display:block;margin:0 auto;shape-rendering:crispEdges}
+.av span{display:block;font-size:17px;white-space:nowrap;margin-top:2px;padding:0 3px;background:var(--panel);color:var(--ink)}
+.av.me span{background:var(--gold);color:var(--panel)}.av.me{z-index:2}
+.av.walk svg{animation:walk .3s steps(2) infinite}@keyframes walk{50%{transform:translateY(-3px)}}
+/* host: one width, one gap, everything centred */
+main.host .box{margin:0;text-align:center}
+.hhead{text-align:center;margin:0 0 24px}.hhead h1{font-size:clamp(52px,7vh,72px);margin:0 auto}
+.date{font-size:30px;color:var(--gold);margin:6px 0 10px}
+.hhead.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:26px;width:100vw;margin:-24px 0 14px calc(50% - 50vw);padding:10px 32px 12px;
+  background:var(--abyss);box-shadow:0 2px 0 var(--ring)}.hhead.bar h1{font-size:46px;margin:0}.hhead.bar .date{margin:0;font-size:26px}.hhead.bar .suit.s{margin:0}
+.stack{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.cols2,.cols3{display:grid;gap:28px;align-items:stretch}.cols2{grid-template-columns:1fr 1fr}.cols3{grid-template-columns:repeat(3,1fr)}
+.flexcol{display:flex;flex-direction:column;gap:14px;align-items:stretch}.flexcol h2{margin:6px 0 0}
+.grid2,.grid4{display:grid;gap:14px}.grid2{grid-template-columns:1fr 1fr}.grid4{grid-template-columns:repeat(4,1fr)}
+.grid2 .btn,.grid4 .btn,.flexcol>.btn{margin:0}.grid4 input{text-align:center;height:100%}
+main.host .chips{justify-content:center}
+main.host>p.center{margin-top:24px}
+.start{margin-top:auto!important;font-size:40px;padding:14px}
+.qr{width:100%;max-width:min(440px,36vh);display:block;margin:0 auto;box-shadow:0 0 0 4px var(--abyss),0 0 0 8px var(--cyan),0 8px 0 8px var(--dkcyan)}
+.joincode{font-size:clamp(56px,10vh,110px);line-height:1;letter-spacing:18px;padding-left:18px;color:var(--gold);text-shadow:5px 5px 0 var(--dkgold);margin:18px 0 0}
+.codeedit{display:flex;gap:10px;justify-content:center}.codeedit input{max-width:260px}
+.kolo{text-align:center}.kolo h2{font-size:56px;margin:0;color:var(--cyan);text-shadow:3px 3px 0 var(--green)}
+/* match cards: live = cyan, waiting for confirmation = pink, finished = gold */
+.matches{display:grid;grid-template-columns:minmax(0,1fr);gap:20px} /* one long box per match */
+main.host .matches{width:calc(100vw - 64px);margin-left:calc(50% - 50vw + 32px)} /* as wide as the bracket box */
+.match{background:var(--panel);box-shadow:var(--px);padding:12px 14px;text-align:left}
+.match.live{box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan),0 4px 0 4px var(--dkcyan)}
+.match.wait{box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--pink),0 4px 0 4px var(--dkpink)}
+.match.done{box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--gold),0 4px 0 4px var(--dkgold)}
+/* one long row per match: round + status | Tim A  120 vs 85  Tim B (games under vs) | badge */
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,1fr);align-items:center;gap:16px;container-type:inline-size}
+.match .st{color:var(--mute);font-size:19px}.match .st+.st{margin-top:6px}.match .side.r{text-align:right}.match .badge{float:none}
+.match .vs{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;gap:clamp(8px,2cqi,24px)}
+.match .vs .nm{font-size:clamp(22px,2.6cqi,36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.match .vs .nm:first-child{text-align:right}
+.match .vs .nm .suit{width:1.2em;height:1.2em;margin:0 .3em}.match .vs .pt{font-size:clamp(30px,4.2cqi,64px);width:2.2em;font-variant-numeric:tabular-nums}
+.match .vs .pt:nth-child(2){text-align:right}.match .vs .pt:nth-child(4){text-align:left}
+.match .vs .x{color:var(--mute);font-size:clamp(16px,1.7cqi,24px);text-align:center;line-height:1.15;width:4.5em}.match .vs .x b{display:block;color:var(--gold);font-weight:400;font-size:1.35em;white-space:nowrap}
+.match .vs .w{color:var(--gold)}.match .vs .l{opacity:.45}
+.matches.many .match{padding:6px 14px}.matches.many .match .vs .nm{font-size:28px}.matches.many .match .vs .pt{font-size:40px}
+.badge{float:right;font-size:18px;padding:0 6px;color:var(--abyss)}.badge.ready{background:var(--mute)}.badge.live{background:var(--cyan)}.badge.wait{background:var(--pink)}.badge.done{background:var(--gold)}
+.dot{display:inline-block;width:8px;height:8px;background:var(--abyss);margin-right:5px;vertical-align:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+table.tbl{width:100%;border-collapse:collapse;font-size:26px}.tbl th{font-weight:400;color:var(--mute);border-bottom:2px solid var(--ring)}
+.tbl td,.tbl th{padding:4px 10px;text-align:center}.tbl td{border-bottom:2px dashed var(--deep)}.tbl .name{text-align:left}
+/* bracket board (kup): a tree, boxes placed by script, lines in an SVG underneath */
+.bracket{overflow-x:auto;padding:8px 4px 12px}
+main.host .box.bbox{width:calc(100vw - 64px);margin-left:calc(50% - 50vw + 32px)} /* the bracket gets the whole screen width */
+.bcanvas{position:relative;margin:0 auto;text-align:left}
+.rhead{position:absolute;top:0;text-align:center;color:var(--mute);font-size:20px}
+.blab{position:absolute;font-size:20px;color:var(--gold);white-space:nowrap}.blab.L{color:var(--pink)}.blab.F{color:var(--cyan)}
+.blines{position:absolute;left:0;top:0;fill:none;stroke:#4a4a46;stroke-width:3;shape-rendering:crispEdges}.blines .f{stroke:var(--cyan)}
+.bn{position:absolute;background:var(--panel);padding:4px;box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--ring)}
+.bn.live{box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan)}.bn.fin{box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--gold)}
+.bn.bye{background:var(--deep);color:var(--mute)}.bn.tbd{background:transparent;box-shadow:none;outline:2px dashed var(--ring)}
+.blab.B{color:var(--bronze)}
+.bchip{display:flex;align-items:center;height:30px;padding:0 6px;font-size:21px;white-space:nowrap}
+.bchip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left}.bchip b{font-weight:400;color:var(--mute);margin-left:8px}
+.bchip.win{color:var(--cyan);background:var(--hl)}.bchip.lose{opacity:.4}.bchip .drop{font-style:normal;color:var(--pink);margin-right:4px}
+@keyframes appear{from{opacity:0}}@keyframes dim{from{opacity:1}}
+.bracket .fade{animation:dim .6s ease-in-out .3s both}
+.bracket .nw{animation:appear .6s ease-out both;animation-delay:calc(1s + var(--k,0) * .08s)}
+.tbl tr.fly td{background:var(--hl)}
+.tbl .mv{width:56px}.tbl .up{color:var(--cyan)}.tbl .down{color:var(--pink)}.tbl .same{color:var(--ink)}.tbl .pts{color:var(--gold);font-size:1.15em}
+/* podium */
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:22px;margin:10px 0 0}
+.pod{display:flex;flex-direction:column;align-items:center;overflow:hidden;width:min(300px,30vw)}
+.pod .who{text-align:center;opacity:0;animation:fadein .5s ease-out forwards}
+.pod .who .nm{font-size:34px}.pod .who .pl{font-size:20px;color:var(--mute)}
+.pod .blk{width:100%;display:flex;align-items:flex-start;justify-content:center;font-size:72px;color:var(--abyss);padding-top:10px;
+  animation:rise .9s cubic-bezier(.2,.9,.3,1) both;will-change:transform}
+.pod.p1 .blk{height:240px;background:var(--gold);box-shadow:inset 0 -8px 0 var(--dkgold)}.pod.p2 .blk{height:170px;background:var(--silver);box-shadow:inset 0 -8px 0 #7d93b8}
+.pod.p3 .blk{height:120px;background:var(--bronze);box-shadow:inset 0 -8px 0 #7a4a24}
+/* 3rd rises first, then 2nd, then 1st; each name appears once its block is up */
+.pod.p3{--d:.2s}.pod.p2{--d:1s}.pod.p1{--d:1.8s}.pod .blk{animation-delay:var(--d)}.pod .who{animation-delay:calc(var(--d) + .9s)}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}@keyframes fadein{from{transform:translateY(12px)}to{opacity:1;transform:none}}
+.podium.small{gap:8px}.podium.small .pod{width:31%}.podium.small .pod .who .nm{font-size:22px}.podium.small .pod .who .pl{font-size:15px}
+.podium.small .pod .blk{font-size:40px}.podium.small .p1 .blk{height:120px}.podium.small .p2 .blk{height:86px}.podium.small .p3 .blk{height:60px}
+main.host .box.rest{width:min(600px,100%);margin:0 auto}
+#drawer .pick{font-size:22px;gap:8px}#drawer .pick span{white-space:nowrap}
+.out{color:var(--mute);text-decoration:line-through}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}}
+.screen-in{animation:screenIn .6s ease-out both}.screen-in .match{animation:screenIn .5s ease-out both;animation-delay:calc(var(--i,0) * 70ms)}
+.screen-out{opacity:0;transform:translateY(-8px);transition:opacity .35s ease-in,transform .35s ease-in}
+@media (prefers-reduced-motion:reduce){.dot,.screen-in,.screen-in .match{animation:none}.screen-out{transition:none}}
+@media (max-width:1000px){.cols2,.cols3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<button id="burger" class="burger" aria-label="Moje igre" onclick="toggleMenu()"><i></i><i></i><i></i></button>
+<div id="shade" onclick="toggleMenu(false)"></div>
+<div id="dwrap"><aside id="drawer" aria-label="Moje igre"><div id="drawerIn"></div></aside></div>
+<main id="app"></main>
+<script src="bela.js"></script>
+<script>
+document.addEventListener('gesturestart', e => e.preventDefault()); // iPhone Safari ignores user-scalable=no for pinch
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const keep = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const Q = new URLSearchParams(location.search);
+const HOST = Q.has('host'), CODE = (Q.get('c') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+const ZVS = [20, 50, 100, 150, 200];
+
+let me = HOST ? load('turnir-host', {}) : load('turnir-' + CODE, {}); // { code, token } (+ backup for the host)
+let S = null, es = null, err = '', pending = false, look = null, draft = null, pickBelot = false, sure = false;
+let search = '', editCode = false, inter = null, buzzed = null;
+// Screen changes on the host fade instead of snapping: the old part fades out, the next render fades the new one in.
+let enter = null; // 'screen' (the whole page below the title) | 'box' (just the bracket box)
+function fadeSwap(sel, fn) { const el = $(sel); if (!el) return fn(); el.classList.add('screen-out'); setTimeout(fn, 350); }
+
+// ---------- helpers on the pushed state ----------
+const T = () => S.t;
+const sNow = () => S.now + Date.now() - S.recv; // server clock
+// Each round starts a minute after it is drawn (startAt from the server): a countdown everywhere until then.
+const startsIn = () => Math.max(0, Math.ceil(((S?.t.startAt ?? 0) - sNow()) / 1000)), waiting = () => startsIn() > 0;
+const pn = id => T().players.find(p => p.id === id)?.name ?? '?';
+const tn = i => T().teams[i]?.name ?? '?';
+const teamOf = pid => T().teams.findIndex(t => t.players.includes(pid));
+const partnerOf = p => { const q = T().picks[p]; return q && T().picks[q] === p ? q : null; };
+const suit = (i, cls = '') => `<img class="suit ${cls}" src="suits/${'HKPT'[((i % 4) + 4) % 4]}.png" alt="">`;
+const game = m => ({ hands: m.hands, target: T().target, belot: m.belot });
+// Best of three in kup and nokaut, two games in liga. prev = games already won in this match; hands = the one being played.
+const prevOf = m => m.prev ?? [], bo3 = () => T().format !== 'liga';
+// kup/nokaut: first to 2 games; liga: always 2 games (1:1 is a draw, w = -1)
+const decided = m => { const w = winner(game(m)); return w != null && (bo3() ? prevOf(m).filter(g => g.w === w).length + 1 >= 2 : prevOf(m).length >= 1); };
+// games won by side i; the deciding game counts as soon as it is won, not only once the others have confirmed it
+const gw = (m, i) => prevOf(m).filter(g => g.w === i).length + (decided(m) && winner(game(m)) === i ? 1 : 0);
+const four = m => [...T().teams[m.a].players, ...T().teams[m.b].players];
+const side = (m, i) => i ? m.b : m.a;
+const ord = m => T().teams[m.b].players.includes(S.you) ? [1, 0] : [0, 1]; // display order: your team on the left
+const poolName = m => ({ W: 'gornja grana', L: 'donja grana', S: 'polufinale', F: 'FINALE', B: 'za 3. mjesto' })[m.pool] ?? '';
+const fmtName = f => ({ kup: 'Dvostruki kup (gornja i donja grana)', nokaut: 'Nokaut (jedan poraz, kao nogomet)', liga: 'Liga (svatko sa svakim)' })[f];
+const CHECK = '<svg class="chk" viewBox="0 0 7 6"><path fill="currentColor" d="M0 2h1v1H0zM1 3h1v1H1zM2 4h1v1H2zM3 3h1v1H3zM4 2h1v1H4zM5 1h1v1H5zM6 0h1v1H6z"/></svg>';
+const suitsRow = (cls = '') => `<div class="suits">${[0, 1, 2, 3].map(i => suit(i, cls)).join('')}</div>`;
+
+// ---------- network ----------
+async function api(body) {
+  err = '';
+  let r, out;
+  try { r = await fetch('/api', { method: 'POST', body: JSON.stringify({ code: me.code, token: me.token, ...body }) }); out = await r.json(); }
+  catch { out = { error: 'Nema veze sa serverom' }; }
+  if (!r?.ok) { err = out.error; render(true); throw new Error(out.error); }
+  return out;
+}
+const act = body => api(body).catch(() => {});
+
+function listen() {
+  es?.close();
+  es = new EventSource(`/events?code=${me.code}&token=${encodeURIComponent(me.token)}`);
+  es.onmessage = e => {
+    const prev = S;
+    S = JSON.parse(e.data); S.recv = Date.now();
+    if (err.startsWith('Turnir trenutno')) err = '';
+    if (HOST && S.backup) { me.backup = S.backup; keep('turnir-host', me); }
+    if (HOST && prev?.t.phase === 'play' && S.t.phase === 'play' && S.t.round > prev.t.round) return startInter(prev.t);
+    if (inter && S.t.phase !== 'play') return endInter(); // the tournament ended during the countdown: show the podium
+    if (HOST && prev?.t.phase === 'teams' && S.t.phase === 'play') enter = 'screen'; // the first round's matches
+    render();
+  };
+  es.onerror = () => { if (es.readyState === 2) lost(); };
+}
+// The server said no (404): it restarted and lost the tournament, or the token is old.
+async function lost() {
+  es?.close(); S = null;
+  if (HOST && me.backup) {
+    try { const out = await api({ type: 'restore', backup: me.backup }); me.code = out.code; me.token = out.token; return listen(); }
+    catch { err = 'Turnir je izgubljen na serveru i ne može se vratiti. Pokreni novi.'; }
+  } else if (!HOST) { // keep the token: the host's screen may be about to restore the tournament after a server restart
+    err = 'Turnir trenutno nije dostupan – pokušavam ponovno…'; setTimeout(listen, 5000);
+  }
+  render(true);
+}
+
+async function hostNew() {
+  es?.close(); S = null;
+  const out = await api({ type: 'create' });
+  me = { code: out.code, token: out.token }; keep('turnir-host', me);
+  sure = false; editCode = false; listen();
+}
+async function setCode() {
+  const out = await api({ type: 'setCode', newCode: $('#newcode').value }).catch(() => null);
+  if (!out) return;
+  me.code = out.code; keep('turnir-host', me); editCode = false; listen();
+}
+async function join() {
+  const name = $('#name').value;
+  const out = await api({ type: 'join', code: CODE, name }).catch(() => null);
+  if (!out) return;
+  me = { code: out.code, token: out.token }; keep('turnir-' + CODE, me);
+  listen();
+}
+
+// ---------- render (never while someone is typing: a push would wipe the input) ----------
+function render(force) {
+  const a = document.activeElement;
+  if (!force && (inter || (a?.tagName === 'INPUT' && app.contains(a)))) { pending = true; return; }
+  pending = false;
+  const menu = !HOST && S && (T().phase === 'play' || T().phase === 'done');
+  document.body.classList.toggle('hasmenu', !!menu);
+  if (!menu) document.body.classList.remove('menu');
+  else if (document.body.classList.contains('menu')) $('#drawerIn').innerHTML = pregled();
+  // the lobby room is moved in place, never rebuilt, so the characters can walk
+  if (!HOST && S && T().phase === 'lobby' && $('#room') && !err) { $('#lobbyInfo').innerHTML = lobbyInfo(); return syncRoom(); }
+  app.className = HOST ? 'host' : '';
+  app.innerHTML = (err ? `<div class="err" role="alert">${esc(err)}</div>` : '') + screen();
+  if ($('#room')) syncRoom();
+  fitBrackets();
+  tickClock();
+  if (enter) { $(enter === 'box' ? '.bbox' : '#app > .stack, #app .stack')?.classList.add('screen-in'); enter = null; }
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pending && !inter && document.activeElement?.tagName !== 'INPUT') render(); }));
+// The whole bracket on screen, never a scrollbar: a big tournament is shrunk to fit the box.
+// Between rounds (.fit) it also fits the screen's height, down to half size; below that the page scrolls.
+function fitBrackets() {
+  for (const b of $$('.bracket')) {
+    const c = b.firstElementChild, w = (b.clientWidth - 8) / parseFloat(c.style.width);
+    const h = b.closest('.fit') ? (innerHeight - b.getBoundingClientRect().top - 70) / parseFloat(c.style.height) : 1;
+    c.style.zoom = Math.min(1, w, Math.max(0.5, h));
+  }
+}
+addEventListener('resize', fitBrackets);
+function tickClock() {
+  const el = $('#cd');
+  if (el && S?.t.deadline) el.textContent = Math.max(0, Math.ceil((S.t.deadline - sNow()) / 1000));
+  if (!S?.t) return;
+  const left = startsIn();
+  for (const e of $$('.scd')) e.textContent = left;
+  if (!left && S.t.startAt && begun !== S.t.startAt) { begun = S.t.startAt; render(); } // countdown over: open the blok, cards go live
+}
+let begun = null;
+setInterval(tickClock, 250);
+
+function screen() {
+  if (HOST) return S ? hostScreen() : `<h1 class="center">BELA TURNIR</h1>${suitsRow()}<p class="center mute">Spajanje…</p>`;
+  if (!CODE) return home();
+  if (!me.token) return joinForm();
+  if (!S) return `${suitsRow()}<p class="center mute">Spajanje…</p><p class="center"><button class="link" onclick="localStorage.removeItem('turnir-'+CODE);location.reload()">uđi pod drugim imenom</button></p>`;
+  return playerScreen();
+}
+
+function home() {
+  return `<h1 class="center">BELA<br>TURNIR</h1>${suitsRow()}
+    <div class="box"><h2>Pridruži se</h2><p class="mute">Upiši kod od 5 slova koji piše na ekranu organizatora.</p>
+      <div class="cells">${[0, 1, 2, 3, 4].map(i => `<input data-i="${i}" ${i ? '' : 'autofocus'} maxlength="5" autocomplete="off" autocorrect="off" autocapitalize="characters"
+        spellcheck="false" aria-label="${i + 1}. slovo koda" oninput="cellIn(this)" onkeydown="cellKey(event,this)" onfocus="this.select()">`).join('')}</div>
+      <button class="btn main wide" style="margin-top:14px" onclick="go()">Dalje</button></div>
+    <p class="center"><a class="link" href="/?host">Organiziraj turnir (ekran organizatora)</a></p>`;
+}
+// One letter per box, always a capital; typing moves on, backspace goes back, pasting the whole code fills every box.
+const cells = () => $$('.cells input');
+function cellIn(el) {
+  const letters = el.value.toUpperCase().replace(/[^A-Z]/g, '').split(''), all = cells();
+  let i = +el.dataset.i;
+  if (!letters.length) { el.value = ''; return; }
+  for (const ch of letters) { if (i > 4) break; all[i++].value = ch; }
+  if (i <= 4) all[i].focus(); else { all[4].blur(); go(); }
+}
+function cellKey(e, el) {
+  const i = +el.dataset.i, all = cells();
+  if (e.key === 'Backspace' && !el.value && i) { e.preventDefault(); all[i - 1].value = ''; all[i - 1].focus(); }
+  if (e.key === 'Enter') go();
+}
+function go() { const c = cells().map(x => x.value).join(''); if (/^[A-Z]{5}$/.test(c)) location.href = '/?c=' + c; else cells().find(x => !x.value)?.focus(); }
+
+function joinForm() {
+  return `<h1 class="center">BELA TURNIR</h1>${suitsRow()}
+    <div class="box"><h2>Turnir ${esc(CODE)}</h2><p class="mute">Kako se zoveš? Ime mora biti jedinstveno na turniru.</p>
+      <input id="name" maxlength="20" autocomplete="nickname" placeholder="ime" onkeydown="if(event.key==='Enter')join()">
+      <button class="btn main wide" style="margin-top:14px" onclick="join()">Uđi</button></div>`;
+}
+
+// ---------- player: lobby room ----------
+const COLORS = ['#4de3ff', '#ff5d8f', '#ffd166', '#7bd389', '#c792ea', '#ff9f43', '#5d9bff', '#e8f1ff'], HAIR = ['#3b2418', '#e0b050', '#14161c', '#8a3b1d'];
+const hashId = s => [...s].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) >>> 0;
+// 8×10 pixel person: h hair, s skin, e eyes, c shirt (player colour), d legs
+const PERSON = ['..hhhh..', '.hhhhhh.', '.ssssss.', '.sesses.', '.ssssss.', '..cccc..', '.cccccc.', 'c.cccc.c', '..cccc..', '..d..d..'];
+function avatar(id) {
+  const h = hashId(id), col = { h: HAIR[h % HAIR.length], s: '#f1c79b', e: '#050a14', c: COLORS[(h >> 3) % COLORS.length], d: '#1d4a31' };
+  const px = PERSON.flatMap((row, y) => [...row].map((k, x) => k === '.' ? '' : `<rect x="${x}" y="${y}" width="1" height="1" fill="${col[k]}"/>`)).join('');
+  return `<svg viewBox="0 0 8 10">${px}</svg>`;
+}
+const lobbyInfo = () => { const t = T(); return `<b class="gold">Bok, ${esc(pn(S.you))}!</b> Čekamo organizatora · ${t.players.length} igrača<br>
+  <span class="mute small">${esc(fmtName(t.format))} · do ${t.target}</span>`; };
+function lobbyScreen() {
+  return `<h1 class="center" style="font-size:44px">BELA TURNIR</h1>
+    <p class="center" id="lobbyInfo">${lobbyInfo()}</p>
+    <div class="room" id="room" onclick="roomTap(event)"></div>
+    <p class="center mute small">Dodirni pod i tvoj lik prošeta tamo.</p>`;
+}
+function syncRoom() {
+  const room = $('#room'), have = new Set();
+  for (const p of T().players) {
+    have.add(p.id);
+    let el = room.querySelector(`[data-id="${p.id}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'av' + (p.id === S.you ? ' me' : ''); el.dataset.id = p.id;
+      el.innerHTML = avatar(p.id) + `<span>${esc(p.name)}</span>`;
+      el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%';
+      room.appendChild(el);
+      continue;
+    }
+    const left = p.x * 100 + '%', top = p.y * 100 + '%';
+    if (el.style.left !== left || el.style.top !== top) {
+      el.style.left = left; el.style.top = top;
+      el.classList.add('walk'); clearTimeout(el.walkT); el.walkT = setTimeout(() => el.classList.remove('walk'), 900);
+    }
+  }
+  for (const el of room.querySelectorAll('.av')) if (!have.has(el.dataset.id)) el.remove();
+}
+function roomTap(e) {
+  const r = $('#room').getBoundingClientRect(), clamp = v => Math.min(0.95, Math.max(0.05, v));
+  const x = clamp((e.clientX - r.left) / r.width), y = clamp((e.clientY - r.top) / r.height + 0.04); // feet a little below the finger
+  const p = T().players.find(q => q.id === S.you);
+  Object.assign(p, { x: Math.round(x * 1000) / 1000, y: Math.round(Math.min(0.95, y) * 1000) / 1000 });
+  syncRoom(); // walk right away on this phone; the server tells everyone else
+  act({ type: 'move', x: p.x, y: p.y });
+}
+
+// ---------- player ----------
+function playerScreen() {
+  const t = T();
+  if (t.phase === 'lobby') return lobbyScreen();
+  if (t.phase === 'teams') return teamsPlayer();
+  return igra();
+}
+
+function teamsPlayer() {
+  const t = T(), partner = partnerOf(S.you), mine = t.picks[S.you];
+  const clock = `<div class="center"><div class="big" id="cd"></div><p class="mute">sekundi za odabir partnera</p></div>`;
+  if (partner) {
+    const saved = t.tnames[S.you] || '';
+    return `${clock}<div class="box center ok"><h2>Vi ste tim!</h2><p>Ti i <span class="cyan">${esc(pn(partner))}</span></p>
+        <p class="mute small">Partnera više ne možete mijenjati.</p></div>
+      <div class="box ${saved ? 'ok' : ''}" id="tbox">
+        <p id="tline">${saved ? `${CHECK}Ime tima: <b class="gold">${esc(saved)}</b>` : '<span class="mute">Upišite ime tima (bilo tko od vas dvoje):</span>'}</p>
+        <div class="row"><input id="tname" maxlength="20" placeholder="npr. Asovi" value="${esc(saved)}"
+            oninput="tnameTyping(this)" onkeydown="if(event.key==='Enter')saveTname()">
+          <button id="tbtn" class="btn ${saved ? 'on' : 'main'}" style="flex:0 0 auto" onclick="saveTname()">${saved ? 'Spremljeno' : 'Spremi'}</button></div></div>`;
+  }
+  const asked = t.players.filter(p => t.picks[p.id] === S.you && !partnerOf(p.id));
+  return `${clock}
+    ${asked.map(p => `<div class="box ok req"><span><b class="cyan">${esc(p.name)}</b> te želi za partnera</span>
+        <button class="btn main" onclick="act({type:'accept',pid:'${p.id}'})">Prihvati</button>
+        <button class="btn" onclick="act({type:'decline',pid:'${p.id}'})">Odbij</button></div>`).join('')}
+    ${mine ? `<div class="box center"><p>Pitao si <b class="cyan">${esc(pn(mine))}</b> – čeka potvrdu…</p>
+        <button class="link" onclick="act({type:'pick',pid:null})">odustani</button></div>` : ''}
+    <div class="box"><h3>Odaberi partnera</h3>
+      <input id="search" placeholder="traži igrača…" value="${esc(search)}" oninput="search=this.value;$('#plist').innerHTML=plist()">
+      <div id="plist" style="margin-top:10px">${plist()}</div>
+      <p class="mute small">Partner mora potvrditi. Tko ostane bez para, dobije nasumičnog partnera.</p></div>`;
+}
+// Partner list, filtered by the search field; players already in a team are left out.
+function plist() {
+  const t = T(), mine = t.picks[S.you], q = search.trim().toLowerCase();
+  const list = t.players.filter(p => p.id !== S.you && !partnerOf(p.id) && p.name.toLowerCase().includes(q));
+  if (!list.length) return `<p class="mute center">${q ? 'Nitko s tim imenom.' : 'Svi već imaju partnera.'}</p>`;
+  return list.map(p => { const on = mine === p.id, asks = t.picks[p.id] === S.you;
+    const click = asks ? `act({type:'accept',pid:'${p.id}'})` : `act({type:'pick',pid:${on ? 'null' : `'${p.id}'`}})`; // tapping your own request again cancels it
+    return `<button class="btn pick ${on ? 'on' : ''}" onclick="${click}">
+      <span>${esc(p.name)}</span><span class="small ${asks ? 'gold' : 'mute'}">${asks ? 'pita tebe' : on ? 'čeka potvrdu' : ''}</span></button>`; }).join('');
+}
+function tnameTyping(el) {
+  const saved = T().tnames[S.you] || '', same = el.value.trim() === saved && saved;
+  $('#tbtn').textContent = same ? 'Spremljeno' : 'Spremi';
+  $('#tbtn').className = 'btn ' + (same ? 'on' : 'main');
+}
+async function saveTname() {
+  const el = $('#tname');
+  await api({ type: 'tname', name: el.value }).catch(() => null);
+  el.blur(); render(true);
+}
+
+const myMatches = () => T().matches.filter(m => four(m).includes(S.you));
+function igra() {
+  const t = T(), ti = teamOf(S.you);
+  if (t.phase === 'done') {
+    const place = t.ranking.indexOf(ti) + 1;
+    return `<div class="box center"><h2>Kraj turnira</h2>${podium(t, true)}
+      ${place ? `<p class="${place === 1 ? 'gold' : ''}" style="font-size:30px;margin-top:16px">Vaše mjesto: ${place}.${place === 1 ? ' Čestitamo!' : ''}</p>` : ''}
+      <p class="mute small">Vaše igre su u izborniku gore desno.</p></div>`;
+  }
+  if (ti < 0) return `<div class="box center"><h2>Sjediš sa strane</h2><p>Neparan broj igrača – ovaj turnir gledaš.</p></div>`;
+  const m = myMatches().find(x => x.w == null);
+  if (!m) {
+    const semis = t.matches.filter(x => x.pool === 'S'), lostSemi = semis.length === 2 && semis.some(x => x.w != null && (x.w ? x.a : x.b) === ti), third = t.matches.find(x => x.pool === 'B');
+    const out = t.format === 'kup' ? t.teams[ti].losses >= 2 : t.format === 'nokaut' && t.teams[ti].losses >= 1 && !(lostSemi && !third);
+    const msg = !out ? (lostSemi ? 'Igrate za 3. mjesto – čekate drugo polufinale…' : 'Čekate sljedeće kolo…')
+      : third && [third.a, third.b].includes(ti) ? 'Vaše igre su gotove – čekamo kraj finala.' : t.format === 'kup' ? 'Ispali ste s dva poraza. Hvala na igri!' : 'Ispali ste. Hvala na igri!';
+    return `<div class="box center">${suit(ti, 'l')}<h2>${esc(tn(ti))}</h2>
+      ${out ? `<p>${msg}</p>` : `<p>${msg}</p><p class="mute small">${t.matches.some(x => x.round === t.round && x.w == null) ? 'Ostale igre ovog kola još traju.' : ''}</p>`}</div>`;
+  }
+  return matchView(m, true);
+}
+
+function matchView(m, live) {
+  if (live && waiting()) { // new round: who you play, then a minute to find them before the blok opens
+    const opp = side(m, ord(m)[1]);
+    if (buzzed !== m.id) { buzzed = m.id; navigator.vibrate?.([200, 100, 200]); }
+    return `<div class="box center ok"><p class="mute">Kolo ${m.round}${m.pool ? ' · ' + poolName(m) : ''}</p>
+      <h2>Vaš sljedeći protivnik je:</h2>${suit(opp, 'l')}
+      <div class="big" style="font-size:60px;margin:6px 0">${esc(tn(opp))}</div>
+      <p>${esc(T().teams[opp].players.map(pn).join(' & '))}</p>
+      <p class="small mute">Blok vodi: <span class="cyan">${esc(pn(m.scorer))}</span></p>
+      <p class="mute" style="margin-top:18px">Sjednite za svoj stol – igra počinje za</p>
+      <div class="big gold" style="font-size:72px"><span class="scd">${startsIn()}</span> s</div></div>`;
+  }
+  const w = decided(m) ? winner(game(m)) : null, scorer = live && m.scorer === S.you, n = four(m).length - 1, o = ord(m);
+  const series = `<p class="small"><span class="cyan">${prevOf(m).length + 1}. igra</span> · igre ${o.map(i => gw(m, i)).join(' : ')} <span class="mute">(${bo3() ? 'na 2 dobivene' : '2 igre'})</span></p>`
+    + prevOf(m).map((g, k) => { const t = totals(g.hands); return `<p class="small mute">${k + 1}. igra: ${o.map(i => t[i]).join(' – ')}${g.belot != null ? ' (belot)' : ''} · pobjeda ${esc(tn(side(m, g.w)))}</p>`; }).join('');
+  const head = `<div class="box"><p class="mute small">Kolo ${m.round}${m.pool ? ' · ' + poolName(m) : ''}</p>
+    <h2>${ord(m).map(i => suit(side(m, i), 's') + esc(tn(side(m, i)))).join(' <span class="mute">vs</span> ')}</h2>
+    <p class="small mute">${ord(m).map(i => esc(T().teams[side(m, i)].players.map(pn).join(' & '))).join(' · ')}</p>
+    <p class="small">Blok vodi: <span class="cyan">${esc(pn(m.scorer))}</span>${live && !scorer ? ` <button class="link" onclick="act({type:'take',match:'${m.id}'})">uzmi blok</button>` : ''}</p>${series}</div>`;
+  let foot = '';
+  if (live && w != null) {
+    const status = `<p class="center">Potvrdili: ${m.confirms.length}/${n}${m.confirms.length ? ' – ' + esc(m.confirms.map(pn).join(', ')) : ''}</p>`
+      + (m.disputed ? `<p class="center pink">${esc(pn(m.disputed))} kaže: nije točno – provjerite ruke.</p>` : '');
+    foot = scorer ? `<div class="box">${status}<p class="mute small center">Svi ostali moraju potvrditi rezultat. Ako treba, ispravi ruku dodirom.</p></div>`
+      : `<div class="box">${status}${m.confirms.includes(S.you) ? `<p class="center cyan">${CHECK}Potvrdio si.</p>`
+        : `<div class="row"><button class="btn main" onclick="act({type:'confirm',match:'${m.id}'})">Potvrdi</button>
+          <button class="btn red" onclick="act({type:'dispute',match:'${m.id}'})">Nije točno</button></div>`}</div>`;
+  }
+  let form = '';
+  if (scorer) form = draft?.m === m.id ? handForm(m) : w != null ? '' : `<div class="row">
+      <button class="btn main" style="flex:2" onclick="newHand('${m.id}')">+ Upiši ruku</button>
+      <button class="btn red" onclick="pickBelot=!pickBelot;render(true)">BELOT</button></div>
+    ${pickBelot ? `<div class="row" style="margin-top:14px">${ord(m).map(i => `<button class="btn red" onclick="pickBelot=false;act({type:'belot',match:'${m.id}',team:${i}})">${esc(tn(side(m, i)))}</button>`).join('')}</div>` : ''}
+    ${m.belot != null ? `<p class="center"><button class="link" onclick="act({type:'belot',match:'${m.id}',team:null})">poništi belot</button></p>` : ''}
+    ${!m.hands.length && prevOf(m).length ? `<p class="center"><button class="link" onclick="act({type:'reopen',match:'${m.id}'})">↶ vrati prošlu igru</button> <span class="mute small">(ako je zadnja ruka krivo upisana)</span></p>` : ''}`;
+  return head + `<div class="box">${sheet(m, scorer)}</div>` + form + foot;
+}
+
+function sheet(m, edit) {
+  const g = game(m), t = totals(m.hands), w = winner(g), lead = t[0] === t[1] ? -1 : t[0] > t[1] ? 0 : 1, o = ord(m);
+  const cell = (h, i) => {
+    const pad = h.fell && h.caller === i, z = h.zv[i].reduce((a, b) => a + b, 0) + h.bela[i] * 20, lr = o.indexOf(i) ? 'r' : 'l';
+    const tag = pad ? `<span class="tag pad ${lr}">PAD</span>` : h.stiglja === i ? `<span class="tag st ${lr}">ŠTIGLJA</span>` : '';
+    const ex = pad ? '' : [h.caller === i ? '*' : '', z ? `+${z}` : ''].filter(Boolean).join('&thinsp;');
+    return `<td>${tag}<span class="n">${pad ? 0 : h.score[i]}${ex ? `<span class="ex">${ex}</span>` : ''}</span></td>`;
+  };
+  const rows = m.hands.map((h, k) => `<tr class="${edit ? 'ed' : ''} ${draft?.m === m.id && draft.idx === k ? 'editing' : ''}" ${edit ? `onclick="editHand('${m.id}',${k})"` : ''}>${o.map(i => cell(h, i)).join('')}</tr>`);
+  while (rows.length < 4) rows.push('<tr><td>&nbsp;</td><td></td></tr>');
+  const L = i => lead === i ? 'lead' : '';
+  return `<table class="sheet"><thead><tr>${o.map(i => `<th>${esc(tn(side(m, i)))}</th>`).join('')}</tr></thead>
+    <tbody>${rows.join('')}</tbody><tfoot><tr>${o.map(i => `<td class="${L(i)}">${t[i]}</td>`).join('')}</tr></tfoot></table>
+    <p class="center ${w != null ? 'gold' : 'mute'}">${w != null ? `Pobjeda: ${esc(tn(side(m, w)))}${m.belot != null ? ' – BELOT!' : ''}` : lead < 0 ? 'Izjednačeno' : `${esc(tn(side(m, lead)))} vodi za ${Math.abs(t[0] - t[1])}`} · do ${T().target}</p>`;
+}
+
+// Hand form: same rules as Bela Blok (cards 0–162 fill in the other side, zvanja, štiglja); the server recomputes the score.
+const toForm = () => $('#form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function newHand(mid) { draft = { m: mid, idx: null, caller: null, cards: ['', ''], zv: [[], []], stiglja: null }; pickBelot = false; render(true); toForm(); }
+function editHand(mid, k) {
+  const h = T().matches.find(x => x.id === mid).hands[k];
+  draft = { m: mid, idx: k, caller: h.caller, cards: h.stiglja == null ? [...h.cards] : ['', ''], zv: h.zv.map(z => [...z]), stiglja: h.stiglja };
+  render(true); toForm();
+}
+function handForm(m) {
+  const d = draft;
+  const col = i => `<div><div class="colh">${esc(tn(side(m, i)))}</div>
+    <input id="c${i}" type="number" inputmode="numeric" min="0" max="162" placeholder="0" ${d.stiglja != null ? 'disabled' : ''}
+      value="${d.stiglja != null ? (d.stiglja === i ? 162 : 0) : d.cards[i]}" oninput="cardIn(${i},this)">
+    <div class="zvs">${ZVS.map(v => { const k = d.zv[i].filter(x => x === v).length;
+      return `<div class="row"><button class="btn ${k ? 'on' : ''}" onclick="draft.zv[${i}].push(${v});render(true)">+${v}${k ? ' ×' + k : ''}</button>${k ? `<button class="btn" style="flex:0 0 44px" onclick="draft.zv[${i}].splice(draft.zv[${i}].lastIndexOf(${v}),1);render(true)">−</button>` : ''}</div>`; }).join('')}
+      <button class="btn ${d.stiglja === i ? 'on' : ''}" onclick="draft.stiglja=draft.stiglja===${i}?null:${i};render(true)">ŠTIGLJA</button></div></div>`;
+  return `<div class="box" id="form"><h3>${d.idx != null ? `Ispravak ${d.idx + 1}. ruke` : 'Nova ruka'}</h3>
+    <p class="mute small">Tko je zvao adut?</p>
+    <div class="row">${ord(m).map(i => `<button class="btn ${d.caller === i ? 'on' : ''}" onclick="draft.caller=${i};render(true)">${esc(tn(side(m, i)))}</button>`).join('')}</div>
+    <div class="cols">${ord(m).map(col).join('')}</div>
+    <div class="preview" id="preview">${previewText()}</div>
+    <div class="row"><button class="btn" onclick="draft=null;render(true)">Odustani</button><button class="btn main" onclick="saveHand()">Spremi</button></div>
+    ${d.idx != null ? `<p class="center"><button class="link pink" onclick="delHand()">obriši ovu ruku</button></p>` : ''}</div>`;
+}
+function cardIn(i, el) {
+  const n = +el.value;
+  if (el.value !== '' && !(Number.isInteger(n) && n >= 0 && n <= HAND)) el.value = draft.cards[i];
+  draft.cards[i] = el.value;
+  draft.cards[1 - i] = el.value === '' ? '' : HAND - Number(el.value);
+  $('#c' + (1 - i)).value = draft.cards[1 - i];
+  $('#preview').innerHTML = previewText();
+}
+function buildHand() {
+  const d = draft, cards = d.cards.map(Number);
+  if (d.caller == null) return 'Odaberi tko je zvao adut.';
+  if (d.stiglja == null && (d.cards[0] === '' || !cards.every(n => Number.isInteger(n) && n >= 0 && n <= HAND))) return 'Upiši bodove (0–162).';
+  const zv = d.zv.map(z => z.reduce((a, b) => a + b, 0));
+  return { hand: { caller: d.caller, cards, zv: d.zv, stiglja: d.stiglja }, ...scoreHand({ caller: d.caller, cards, zvanja: zv, stiglja: d.stiglja }) };
+}
+function previewText() {
+  const h = buildHand(), o = ord(T().matches.find(x => x.id === draft.m)); // same left/right as the form: your team first
+  return typeof h === 'string' ? `<span class="mute small">${h}</span>` : `${h.score[o[0]]} : ${h.score[o[1]]}${h.fell ? ' <span class="pink">PAD!</span>' : ''}`;
+}
+async function saveHand() {
+  const h = buildHand();
+  if (typeof h === 'string') { err = h; return render(true); }
+  const d = draft;
+  await api({ type: 'hand', match: d.m, idx: d.idx, hand: h.hand }).then(() => { if (draft === d) draft = null; render(true); }, () => {});
+}
+async function delHand() {
+  const d = draft;
+  await api({ type: 'delHand', match: d.m, idx: d.idx }).then(() => { draft = null; render(true); }, () => {});
+}
+
+// ---------- player: game history menu ----------
+function toggleMenu(open = !document.body.classList.contains('menu')) {
+  if (open) { look = null; $('#drawerIn').innerHTML = pregled(); }
+  document.body.classList.toggle('menu', open);
+}
+function pregled() {
+  const t = T(), ms = myMatches();
+  if (look) { const m = t.matches.find(x => x.id === look); if (m) return `<p><button class="link" onclick="look=null;render(true)">← natrag</button></p>${matchView(m, false)}`; }
+  const ti = teamOf(S.you);
+  return `<h2 class="center">Moje igre</h2>
+    <div class="box"><h3 style="margin-top:0">${ti >= 0 ? suit(ti, 's') + esc(tn(ti)) : 'Sjediš sa strane'}</h3>
+    ${ms.length ? ms.map(m => { const mine = T().teams[m.a].players.includes(S.you) ? 0 : 1, opp = side(m, 1 - mine), tot = totals(m.hands);
+      const res = m.w == null ? '<span class="cyan">u tijeku</span>' : m.w === -1 ? 'neriješeno' : m.w === mine ? '<span class="gold">pobjeda</span>' : '<span class="pink">poraz</span>';
+      return `<button class="btn pick" onclick="look='${m.id}';render(true)"><span>K${m.round} · vs ${esc(tn(opp))}</span><span>${gw(m, mine)}:${gw(m, 1 - mine)} ${res}</span></button>`; }).join('')
+      : '<p class="mute">Još nema odigranih igara.</p>'}</div>`;
+}
+
+// ---------- podium (host big, phones small) ----------
+function podium(t, small) {
+  const r = t.ranking, slots = [[r[1], 2], [r[0], 1], [r[2], 3]].filter(([i]) => i != null);
+  return `<div class="podium ${small ? 'small' : ''}">${slots.map(([i, k]) => `<div class="pod p${k}">
+      <div class="who">${suit(i, small ? '' : 'l')}<div class="nm ${k === 1 ? 'gold' : ''}">${esc(tn(i))}</div><div class="pl">${esc(t.teams[i].players.map(pn).join(' & '))}</div></div>
+      <div class="blk">${k}</div></div>`).join('')}</div>`;
+}
+
+// ---------- host ----------
+const isLocal = h => /^(localhost|127\.|\[::1\])/.test(h);
+const dateStr = t => new Date(t.date ?? Date.now()).toLocaleDateString('hr-HR', { day: 'numeric', month: 'long', year: 'numeric' });
+const hostHead = (t, big) => big ? `<header class="hhead"><h1>BELA TURNIR</h1><div class="date">${dateStr(t)}</div>${suitsRow()}</header>`
+  : `<header class="hhead bar">${suitsRow('s')}<h1>BELA TURNIR</h1><div class="date">${dateStr(t)}</div><div class="suits">${[3, 2, 1, 0].map(i => suit(i, 's')).join('')}</div></header>`; // slim, stays on top; right row mirrored
+
+function hostScreen() {
+  const t = T();
+  if (inter) return interScreen();
+  // a phone can't open "localhost": when the PC uses that, the QR carries the PC's address on the home network
+  const base = isLocal(location.hostname) && S.lan ? S.lan : location.origin, url = `${base}/`;
+  const reset = `<p class="center"><button class="link" onclick="${sure ? 'hostNew().catch(()=>{})' : 'sure=true;render(true)'}">${sure ? 'Sigurno? Trenutni turnir se gubi – klikni ponovno' : 'novi turnir'}</button></p>`;
+  if (t.phase === 'lobby') {
+    const n = t.players.length, set = (f, v) => `act({type:'settings',format:'${f}',target:${v}})`;
+    const codeLine = n ? '<p class="mute small">kod je zaključan</p>'
+      : editCode ? `<div class="codeedit"><input id="newcode" class="code" maxlength="5" placeholder="${t.code}" autocapitalize="characters"
+          onkeydown="if(event.key==='Enter')setCode()"><button class="btn main" onclick="setCode()">OK</button><button class="btn" onclick="editCode=false;render(true)">×</button></div>`
+      : `<p><button class="link" onclick="editCode=true;render(true);$('#newcode').focus()">promijeni kod</button></p>`;
+    return `${hostHead(t, true)}<div class="cols2">
+      <div class="box flexcol"><h2>Skeniraj i uđi</h2>
+        <img class="qr" src="/qr.svg?t=${encodeURIComponent(url)}" alt="QR kod za ulazak">
+        <div class="joincode">${t.code}</div>
+        ${codeLine}
+        <p class="mute">${esc(base.replace(/^https?:\/\//, ''))} · upiši kod</p></div>
+      <div class="box flexcol">
+        <h2>Način</h2>
+        <div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['kup', 'nokaut', 'liga'].map(f => `<button class="btn ${t.format === f ? 'on' : ''}" onclick="${set(f, t.target)}">${fmtName(f)}</button>`).join('')}</div>
+        <h2>Igra se do</h2><p class="mute small" style="margin:-6px 0 8px">${t.format === 'liga' ? 'Liga: 2 igre po partiji – pobjeda 2 boda, neriješeno 1' : 'Kup i nokaut: na 2 dobivene igre'}</p>
+        <div class="grid4">${[501, 701, 1001].map(v => `<button class="btn ${t.target === v ? 'on' : ''}" onclick="${set(t.format, v)}">${v}</button>`).join('')}
+          <input type="number" min="101" max="5001" placeholder="drugo" value="${[501, 701, 1001].includes(t.target) ? '' : t.target}"
+            onchange="act({type:'settings',format:'${t.format}',target:+this.value})"></div>
+        <h2>Igrači: ${n}</h2>
+        <div><button class="btn" onclick="act({type:'addBot'})">+ bot</button><span class="mute small"> za probu – botovi igraju sami</span></div>
+        <div class="chips">${t.players.map(p => `<span class="chip ${p.bot ? 'bot' : ''}">${esc(p.name)}</span>`).join('') || '<span class="mute">Čekamo prve igrače…</span>'}</div>
+        ${n % 2 ? '<p class="mute small">Neparan broj – jedan igrač će sjediti sa strane.</p>' : ''}
+        <button class="btn main start" ${n < 4 ? 'disabled' : ''} onclick="act({type:'start'})">START${n < 4 ? ' (barem 4 igrača)' : ''}</button></div>
+    </div>${reset}`;
+  }
+  if (t.phase === 'teams') {
+    const seen = new Set(), pairs = [];
+    for (const p of t.players) { const q = partnerOf(p.id); if (q && !seen.has(p.id)) { seen.add(p.id); seen.add(q); pairs.push([p.id, q]); } }
+    return `${hostHead(t)}<div class="stack">
+      <div class="kolo"><h2>Biranje partnera</h2><div class="big" id="cd" style="font-size:160px"></div><p class="mute">sekundi</p></div>
+      <div class="cols2"><div class="box"><h2>Timovi (${pairs.length})</h2>${pairs.map(([a, b], i) => `<p>${suit(i, 's')}<span class="gold">${esc(t.tnames[a] || 'bez imena')}</span> – ${esc(pn(a))} & ${esc(pn(b))}</p>`).join('') || '<p class="mute">–</p>'}</div>
+        <div class="box"><h2>Bez para</h2><div class="chips">${t.players.filter(p => !seen.has(p.id)).map(p => `<span class="chip">${esc(p.name)}</span>`).join('')}</div>
+          <p class="mute small">Kad istekne vrijeme, igrači bez para dobivaju nasumičnog partnera.</p></div></div></div>`;
+  }
+  return hostHead(t) + (t.phase === 'done' ? hostDone() : hostPlay()) + reset;
+}
+
+// One long box per match: "Tim 1  120 vs 85  Tim 2", the games score under it in kup and nokaut.
+function matchCard(m, i = 0) { // i: its place in the list, so the boxes come in one after another
+  const tot = totals(m.hands), w = decided(m) ? winner(game(m)) : null, n = four(m).length - 1;
+  const state = m.w != null ? 'done' : w != null ? 'wait' : waiting() ? 'ready' : 'live';
+  const badge = { ready: 'ČEKA POČETAK', live: '<span class="dot"></span>UŽIVO', wait: `ČEKA POTVRDU ${m.confirms.length}/${n}`, done: 'GOTOVO' }[state];
+  const st = state === 'wait' ? `${m.disputed ? '<span class="pink">sporno</span> · ' : ''}<button class="link" onclick="act({type:'forceConfirm',match:'${m.id}'})">potvrdi umjesto njih</button>`
+    : state === 'ready' ? `počinje za <span class="scd">${startsIn()}</span> s` : state === 'live' ? `blok: ${esc(pn(m.scorer))} · ${prevOf(m).length + 1}. igra` : m.w === -1 ? 'neriješeno' : `pobjeda: ${esc(tn(side(m, m.w)))}`;
+  const label = [`Kolo ${m.round}`, poolName(m)].filter(Boolean).join(' · ');
+  const res = i => m.w === i ? 'w' : m.w != null && m.w !== -1 ? 'l' : ''; // a draw dims nobody
+  const body = `<div class="vs">
+      <span class="nm ${res(0)}">${esc(tn(m.a))}${suit(m.a)}</span><span class="pt ${res(0)}">${tot[0]}</span><span class="x">vs<b title="dobivene igre">${gw(m, 0)} : ${gw(m, 1)}</b></span>
+      <span class="pt ${res(1)}">${tot[1]}</span><span class="nm ${res(1)}">${suit(m.b)}${esc(tn(m.b))}</span></div>`;
+  return `<div class="match ${state}" style="--i:${i}"><div class="side"><div class="st ${m.pool === 'F' ? 'gold' : ''}">${label}</div><div class="st">${st}</div></div>${body}
+    <div class="side r"><span class="badge ${state}">${badge}</span></div></div>`;
+}
+
+// Liga table: win 2 points, draw 1; the arrow shows places gained (green) or lost (red) in the latest round.
+const mvCell = r => r.mv == null ? '' : r.mv > 0 ? `<span class="up">↑${r.mv}</span>` : r.mv < 0 ? `<span class="down">↓${-r.mv}</span>` : '<span class="same">–</span>';
+const ligaTable = t => `<div class="box"><h2>Tablica</h2><table class="tbl"><tr><th>#</th><th></th><th class="name">Tim</th><th>Odigrano</th><th>Pobjede</th><th>Neriješeno</th><th>+/−</th><th>Bodovi</th></tr>
+  ${t.table.map((r, k) => `<tr data-team="${r.i}"><td>${k + 1}</td><td class="mv">${mvCell(r)}</td><td class="name">${suit(r.i, 's')}${esc(tn(r.i))}</td><td>${r.p}</td><td>${r.w}</td><td>${r.n ?? 0}</td><td>${r.d > 0 ? '+' : ''}${r.d}</td><td class="pts">${r.pts ?? 2 * r.w}</td></tr>`).join('')}</table></div>`;
+
+function hostPlay() {
+  const t = T(), cur = t.matches.filter(m => m.round === t.round); // during a round: only its matches
+  return `<div class="stack">
+    <div class="kolo"><h2>Kolo ${t.round}</h2><p class="mute">${esc(fmtName(t.format))} · do ${t.target} · kod ${t.code}${t.out ? ` · sa strane: ${esc(pn(t.out))}` : ''}</p>
+      ${waiting() ? `<p><button class="link" onclick="act({type:'startNow'})">počni odmah (preskoči odbrojavanje)</button></p>` : ''}</div>
+    <div class="matches ${cur.length > 4 ? 'many' : ''}">${cur.map((m, i) => matchCard(m, i)).join('')}</div></div>`;
+}
+
+function hostDone() {
+  const t = T(), rest = t.ranking.slice(3);
+  return `<div class="stack"><div class="kolo"><h2>Pobjednici turnira</h2></div>${podium(t)}
+    ${rest.length ? `<div class="box rest">${rest.map((i, k) => `<p>${k + 4}. ${suit(i, 's')}${esc(tn(i))} <span class="mute small">${esc(t.teams[i].players.map(pn).join(' & '))}</span></p>`).join('')}</div>` : ''}
+    ${t.format === 'liga' ? ligaTable(t) : splitBrackets(t) ? ['W', 'L'].map(v => `<div class="box bbox"><h2>${v === 'W' ? 'Gornja grana' : 'Donja grana'}</h2>${board(t, null, v)}</div>`).join('')
+      : `<div class="box bbox"><h2>Kostur turnira</h2>${board(t)}</div>`}</div>`;
+}
+
+// ---------- host: bracket (kup) ----------
+// Drawn like the usual double-elimination brackets: upper bracket on top, lower bracket underneath, finals on the
+// right, one column per round, with lines from each match to where its winner plays next. Every team still in has
+// a place in every round (a match or a bye), so a line can always be drawn from last round. Teams dropping down
+// from the upper bracket get a ↓ instead of a line.
+const BW = 220, BGAP = 60, CH = 30, NGAP = 16; // match box width, gap between rounds, row height, gap between boxes
+// only: 'W' = just the upper bracket (and the final), 'L' = just the lower one, nothing = both.
+function bracketLayout(t, only) {
+  const losses = t.teams.map(() => 0), last = {}, cols = [];
+  for (let r = 1; r <= t.round; r++) {
+    const ms = t.matches.filter(m => m.round === r), playing = new Set(ms.flatMap(m => [m.a, m.b]));
+    const col = [...ms.map(m => ({ r, lane: m.pool, m, teams: [m.a, m.b] })),
+      ...t.teams.map((_, i) => i).filter(i => losses[i] < 2 && !playing.has(i)).map(i => ({ r, lane: losses[i] ? 'L' : 'W', m: null, teams: [i] }))];
+    for (const n of col) {
+      n.src = n.teams.map(i => last[i]);
+      n.line = n.src.map(q => !!q && (q.lane === n.lane || n.lane === 'F')); // dropping W -> L: no line
+      n.h = n.teams.length * CH + 8; n.x = (r - 1) * (BW + BGAP);
+    }
+    for (const m of ms) if (m.w != null) losses[m.w ? m.a : m.b]++;
+    for (const n of col) for (const i of n.teams) last[i] = n;
+    cols.push(col);
+  }
+  // Order every column from the right: the two boxes that feed the same next match sit next to each other, so the
+  // lines never cross whatever order the matches were drawn in.
+  for (const col of cols) for (const n of col) n.src.forEach((q, k) => { if (n.line[k]) { q.next = n; q.slot = k; } });
+  for (const col of [...cols].reverse()) col.forEach((n, i) => { n.key = n.next ? n.next.key + n.slot : '9' + String(i).padStart(3, '0'); });
+  // Each box sits level with the boxes that feed it, pushed down only to avoid overlapping.
+  const labels = [], want = n => { const ys = n.src.filter((q, k) => n.line[k] && q.y != null).map(q => q.y + q.h / 2); return ys.length ? ys.reduce((a, b) => a + b) / ys.length : Infinity; };
+  let base = 30, bottom = 0;
+  for (const lane of only ? [only] : ['W', 'L']) {
+    let any = false;
+    for (const col of cols) {
+      let y = base + 26;
+      for (const n of col.filter(n => n.lane === lane).sort((p, q) => p.key < q.key ? -1 : p.key > q.key ? 1 : 0)) {
+        const w = want(n);
+        n.y = Math.max(y, w === Infinity ? 0 : w - n.h / 2); y = n.y + n.h + NGAP; any = true;
+        bottom = Math.max(bottom, n.y + n.h);
+      }
+    }
+    if (any) { labels.push([lane, base]); base = bottom + 40; }
+  }
+  if (only !== 'L') for (const col of cols) for (const n of col.filter(n => n.lane === 'F')) {
+    n.y = want(n) - n.h / 2;
+    if (!labels.some(l => l[0] === 'F')) labels.push(['F', n.y - 26, n.x]);
+  }
+  // one bracket alone: drop the other's boxes, and the empty rounds on the left (the lower bracket starts later)
+  const shown = cols.map(c => c.filter(n => n.y != null)), r0 = Math.max(0, Math.min(...shown.flat().map(n => n.r)) - 1), dx = r0 * (BW + BGAP);
+  for (const n of shown.flat()) n.x -= dx;
+  for (const l of labels) if (l[2] != null) l[2] -= dx;
+  return { cols: shown, r0, labels, w: (cols.length - r0) * (BW + BGAP) - BGAP, h: Math.max(...shown.flat().map(n => n.y + n.h)) + 8 };
+}
+// One box: a match (two teams with their points), a bye (one team) or, in nokaut, a match still to come (empty).
+// anim = the round that just ended: its losers fade, the next round's boxes fade in.
+function bracketBox(n, anim, style = '') {
+  const done = n.m?.w != null, games = n.m && bo3() && (done || prevOf(n.m).length);
+  const tot = n.m && (games ? [0, 1].map(i => gw(n.m, i)) : totals(n.m.hands)); // best of three: games won
+  const rows = n.teams.length ? n.teams.map((i, k) => {
+    const res = !done ? '' : n.m.w === k ? 'win' : 'lose';
+    return `<div class="bchip ${res} ${res === 'lose' && anim === n.r ? 'fade' : ''}">${n.drop?.[k] ? '<i class="drop">↓</i>' : ''}${suit(i, 's')}<span class="nm">${esc(tn(i))}</span><b>${n.m ? tot[k] : 'slobodni'}</b></div>`;
+  }).join('') : '<div class="bchip"></div><div class="bchip"></div>';
+  const cls = !n.teams.length ? 'tbd' : !n.m ? 'bye' : n.m.w == null ? 'live' : '';
+  return `<div class="bn ${cls} ${n.fin ? 'fin' : ''} ${anim != null && n.r === anim + 1 ? 'nw' : ''}" style="left:${n.x}px;top:${n.y}px;width:${BW}px;${style}">${rows}</div>`;
+}
+const board = (t, anim, only) => (t.format === 'nokaut' ? nokautBoard : bracketBoard)(t, anim, only);
+// A big kup is too much for one box: the upper and the lower bracket are shown on their own.
+const splitBrackets = t => t.format === 'kup' && t.teams.length > 8 && t.teams.some(x => x.losses);
+
+// Nokaut, drawn like a football bracket: the left half runs to the right, the right half to the left, and they meet
+// at the final in the middle, with the match for 3rd place under it. The whole tree is there from the start (empty
+// boxes for rounds still to come); slot j of a round is fed by slots 2j and 2j+1 of the round before.
+function nokautBoard(t, anim) {
+  const K = Math.log2(t.seq.length * 2), C = 2 * K - 1, step = BW + BGAP, slotH = 2 * CH + 8 + NGAP, TOP = 56;
+  const title = k => k === K ? 'Finale' : ['Polufinale', 'Četvrtfinale', 'Osmina finala'][K - 1 - k] ?? `Kolo ${k}`;
+  const rounds = [];
+  for (let k = 1; k <= K; k++) {
+    const count = t.seq.length / 2 ** (k - 1), played = t.matches.filter(m => m.round === k && m.pool !== 'B');
+    rounds.push([...Array(count).keys()].map(j => {
+      const m = (k === 1 ? played.find(x => x.a === t.seq[j][0] && x.b === t.seq[j][1]) : played[j]) ?? null;
+      const teams = k === 1 ? t.seq[j] : m ? [m.a, m.b] : [], left = k === K || j < count / 2;
+      const n = { r: k, m, teams, fin: k === K, x: (k === K ? K - 1 : left ? k - 1 : C - k) * step, h: (teams.length || 2) * CH + 8 };
+      if (k === 1) n.y = TOP + (left ? j : j - count / 2) * slotH + (slotH - NGAP - n.h) / 2;
+      else { const [a, b] = rounds[k - 2].slice(2 * j, 2 * j + 2); n.feed = [a, b]; n.y = (a.y + a.h / 2 + b.y + b.h / 2) / 2 - n.h / 2; }
+      return n;
+    }));
+  }
+  const fin = rounds[K - 1][0], nodes = rounds.flat(), labels = [['F', fin.y - 26, fin.x, 'FINALE']];
+  if (K > 1) { // 4 or more teams: a match for 3rd place under the final
+    const m = t.matches.find(x => x.pool === 'B') ?? null;
+    const b = { r: K, m, teams: m ? [m.a, m.b] : [], x: fin.x, y: fin.y + fin.h + 70, h: 2 * CH + 8 };
+    nodes.push(b); labels.push(['B', b.y - 26, b.x, 'ZA 3. MJESTO']);
+  }
+  const lines = nodes.filter(n => n.feed).map(n => {
+    const c = n.y + n.h / 2, d = n.feed.map(f => {
+      const fc = f.y + f.h / 2;
+      return f.x < n.x ? `M${f.x + BW} ${fc}H${n.x - BGAP / 2}V${c}H${n.x}` : `M${f.x} ${fc}H${n.x + BW + BGAP / 2}V${c}H${n.x + BW}`;
+    }).join('');
+    return `<path class="${n.fin ? 'f' : ''}" d="${d}"/>`;
+  }).join('');
+  const w = C * step - BGAP, h = Math.max(...nodes.map(n => n.y + n.h)) + 8;
+  return `<div class="bracket"><div class="bcanvas" style="width:${w}px;height:${h}px">
+    ${[...Array(C).keys()].map(c => `<div class="rhead" style="left:${c * step}px;width:${BW}px">${title(c < K ? c + 1 : C - c)}</div>`).join('')}
+    ${labels.map(([l, y, x, name]) => `<div class="blab ${l}" style="left:${x}px;top:${y}px;width:${BW}px;text-align:center">${name}</div>`).join('')}
+    <svg class="blines" width="${w}" height="${h}">${lines}</svg>${nodes.map(n => bracketBox(n, anim)).join('')}</div></div>`;
+}
+
+// anim = the round that just ended: its losers fade, the next round's boxes and lines fade in.
+function bracketBoard(t, anim, only) {
+  const { cols, r0, labels, w, h } = bracketLayout(t, only), nodes = cols.flat(), NAMES = { W: 'GORNJA GRANA', L: 'DONJA GRANA', F: 'FINALE' };
+  const isNew = n => anim != null && n.r === anim + 1, delay = n => `--k:${cols[n.r - 1].indexOf(n)}`;
+  // Printed-bracket connectors: each feeding match runs right and joins the other one in a "]", then one line goes on.
+  const lines = nodes.map(n => {
+    const from = n.src.filter((q, k) => n.line[k] && q.y != null);
+    if (!from.length) return '';
+    const dy = n.y + n.h / 2, mx = n.x - BGAP / 2;
+    const d = from.map(q => `M${q.x + BW} ${q.y + q.h / 2}H${mx}V${dy}`).join('') + `M${mx} ${dy}H${n.x}`;
+    return `<path class="${isNew(n) ? 'nw' : ''} ${n.lane === 'F' ? 'f' : ''}" style="${delay(n)}" d="${d}"/>`;
+  }).join('');
+  const box = n => bracketBox({ ...n, drop: n.src.map(q => q?.lane === 'W' && n.lane === 'L'), fin: n.lane === 'F' }, anim, delay(n));
+  return `<div class="bracket"><div class="bcanvas" style="width:${w}px;height:${h}px">
+    ${cols.slice(r0).map((c, r) => `<div class="rhead" style="left:${r * (BW + BGAP)}px;width:${BW}px">Kolo ${r + r0 + 1}</div>`).join('')}
+    ${labels.map(([l, y, x = 0]) => `<div class="blab ${l}" style="left:${x}px;top:${y}px">${NAMES[l]}</div>`).join('')}
+    <svg class="blines" width="${w}" height="${h}">${lines}</svg>${nodes.map(box).join('')}</div></div>`;
+}
+
+// ---------- host: between rounds ----------
+// When the last match of a round is confirmed: "KRAJ KOLA N" for a few seconds. Kup: the losers of that round fade
+// out and next round's matches fade in. Liga: the table rows slide to their new places.
+function startInter(prevT) {
+  clearTimeout(inter?.timer); clearInterval(inter?.flip); // two quick rounds in a row: show the latest one
+  inter = { round: prevT.round, prevOrder: prevT.table?.map(r => r.i), view: 'W' }; // set at once: holds back other renders
+  const it = inter;
+  if (splitBrackets(T())) it.flip = setInterval(() => fadeSwap('.bbox', () => { if (inter !== it) return; it.view = it.view === 'W' ? 'L' : 'W'; enter = 'box'; render(true); }), 30000);
+  fadeSwap('#app .stack', () => {
+    if (inter !== it) return;
+    enter = 'screen'; render(true);
+    if (T().format === 'liga') requestAnimationFrame(slideRows);
+  });
+  it.timer = setTimeout(endInter, startsIn() * 1000); // until the next round starts
+}
+function endInter() {
+  const it = inter;
+  clearTimeout(it?.timer); clearInterval(it?.flip);
+  fadeSwap('#app .stack', () => { if (inter === it) inter = null; enter = 'screen'; render(true); });
+}
+function interScreen() {
+  const t = T();
+  return `${hostHead(t)}<div class="stack"><div class="kolo"><h2>Kraj kola ${inter.round}</h2>
+      <p class="mute">${({ liga: 'Nova tablica', nokaut: 'Pobjednici idu dalje, poraženi ispadaju' })[t.format] ?? 'Pobjednici idu dalje, poraženi padaju u donju granu'} · sljedeće: kolo ${t.round}</p>
+      <p style="font-size:30px;margin:6px 0 0">Sljedeće partije za <span class="big gold scd" style="font-size:52px">${startsIn()}</span> s · sjednite za svoje stolove
+        · <button class="link" onclick="act({type:'startNow'});endInter()">preskoči</button></p></div>
+    ${t.format === 'liga' ? ligaTable(t) : `<div class="box bbox fit">${board(t, inter.round, splitBrackets(t) ? inter.view : null)}</div>`}</div>`;
+}
+function slideRows() {
+  const rows = $$('.tbl tr[data-team]'), h = rows[0]?.offsetHeight || 0;
+  rows.forEach((row, now) => {
+    const was = inter.prevOrder?.indexOf(+row.dataset.team) ?? now;
+    if (was < 0 || was === now) return;
+    row.style.transform = `translateY(${(was - now) * h}px)`; row.classList.add('fly');
+    setTimeout(() => { row.style.transition = 'transform 1.2s ease-in-out'; row.style.transform = ''; }, 1200);
+    setTimeout(() => row.classList.remove('fly'), 2600);
+  });
+}
+
+// ---------- start ----------
+if (HOST) {
+  if (me.code) listen(); else hostNew().catch(() => {});
+  setInterval(() => fetch('/ping').catch(() => {}), 5 * 60e3); // keeps the free Render server from sleeping mid-tournament
+} else if (CODE && me.token) listen();
+render(true);
+</script>
+</body>
+</html>

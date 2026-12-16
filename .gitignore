@@ -1,0 +1,16 @@
+# dependencies (npm install brings them back)
+node_modules/
+
+# logs and local env
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# editor / OS files
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

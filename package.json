@@ -1,0 +1,13 @@
+{
+  "name": "bela-turnir",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bela turnir: host prikazuje QR, igrači se spajaju mobitelom",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

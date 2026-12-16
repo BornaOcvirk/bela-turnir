@@ -307,6 +307,7 @@ function act(T, who, body, now, rnd) {
     if (host || T.phase !== 'teams') err('Krivi trenutak');
     const q = partnerOf(T, who);
     if (!q) err('Prvo odaberi partnera');
+    if (body.on !== false && !T.tnames[who]) err('Upiši ime tima');
     T.tdone ??= {}; T.tdone[who] = T.tdone[q] = body.on !== false;
     return;
   }
@@ -336,6 +337,7 @@ function act(T, who, body, now, rnd) {
     }
     {
       const q = partnerOf(T, who), name = cleanName(body.name);
+      if (!name) err('Upiši ime tima');
       T.tnames[who] = name;
       if (q) T.tnames[q] = name; // partners share one team name
     }

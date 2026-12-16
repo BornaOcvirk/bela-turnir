@@ -180,7 +180,7 @@ main.host .box.bbox{width:calc(100vw - 64px);margin-left:calc(50% - 50vw + 32px)
 .pod.p1 .blk{height:240px;background:var(--gold);box-shadow:inset 0 -8px 0 var(--dkgold)}.pod.p2 .blk{height:170px;background:var(--silver);box-shadow:inset 0 -8px 0 #7d93b8}
 .pod.p3 .blk{height:120px;background:var(--bronze);box-shadow:inset 0 -8px 0 #7a4a24}
 /* 3rd rises first, then 2nd, then 1st; each name appears once its block is up */
-.pod.p3{--d:.2s}.pod.p2{--d:1s}.pod.p1{--d:1.8s}.pod .blk{animation-delay:var(--d)}.pod .who{animation-delay:calc(var(--d) + .9s)}
+.pod.p3{--d:.2s}.pod.p2{--d:1s}.pod.p1{--d:1.8s}.pod .blk{animation-delay:calc(var(--d) - var(--el,0s))}.pod .who{animation-delay:calc(var(--d) + .9s - var(--el,0s))}
 @keyframes rise{from{transform:translateY(100%)}to{transform:none}}@keyframes fadein{from{transform:translateY(12px)}to{opacity:1;transform:none}}
 .podium.small{gap:8px}.podium.small .pod{width:31%}.podium.small .pod .who .nm{font-size:22px}.podium.small .pod .who .pl{font-size:15px}
 .podium.small .pod .blk{font-size:40px}.podium.small .p1 .blk{height:120px}.podium.small .p2 .blk{height:86px}.podium.small .p3 .blk{height:60px}
@@ -524,7 +524,7 @@ function teamsPlayer() {
           <p>${CHECK}Potvrđeno – čekamo ostale timove.</p>${t.ticons?.[S.you] ? '' : '<p class="mute small">Znak ćete dobiti nasumično.</p>'}
           <button class="link" onclick="act({type:'tdone',on:false})">promijeni</button></div>`
       : `<div class="box"><p class="mute">Ime tima:</p>
-          <div class="row"><input id="tname" maxlength="20" placeholder="npr. Asovi" value="${esc(tdraft ?? saved)}" oninput="tdraft=this.value" onkeydown="if(event.key==='Enter')confirmTeam()">
+          <div class="row"><input id="tname" maxlength="20" placeholder="npr. Asovi" value="${esc(tdraft ?? saved)}" oninput="tnameTyping(this.value)" onkeydown="if(event.key==='Enter')confirmTeam()">
             <button class="btn main" style="flex:0 0 auto" onclick="confirmTeam()">Potvrdi</button></div></div>
         ${iconPicker(partner)}`}`;
   }
@@ -562,11 +562,21 @@ function plist() {
     return `<button class="btn pick ${on ? 'on' : ''}" onclick="${click}">
       <span>${esc(p.name)}</span><span class="small ${asks ? 'gold' : 'mute'}">${asks ? 'pita tebe' : on ? 'čeka potvrdu' : ''}</span></button>`; }).join('');
 }
-let tdraft = null; // the team name as typed: survives the screen being redrawn, saved by "Potvrdi"
+// The team name is one for both partners: it is saved as you type (half a second after the last key), so the
+// partner sees it change and either of them can finish it. tdraft: typed, not saved yet (survives a redraw).
+let tdraft = null, tnameTimer = null;
+function tnameTyping(v) { tdraft = v; clearTimeout(tnameTimer); tnameTimer = setTimeout(saveTname, 500); }
+async function saveTname() {
+  clearTimeout(tnameTimer);
+  if (tdraft == null) return;
+  const v = tdraft;
+  if (v.trim() && v.trim() !== (T().tnames[S.you] || '')) await api({ type: 'tname', name: v });
+  if (tdraft === v) tdraft = null; // typed on meanwhile: keep the newer text
+}
 async function confirmTeam() {
   try {
-    if (tdraft != null && tdraft.trim() !== (T().tnames[S.you] || '')) await api({ type: 'tname', name: tdraft });
-    tdraft = null;
+    if (!(tdraft ?? T().tnames[S.you] ?? '').trim()) { err = 'Upiši ime tima'; return render(true); }
+    await saveTname();
     await api({ type: 'tdone' });
   } catch {}
 }
@@ -847,9 +857,11 @@ function pregled() {
 }
 
 // ---------- podium (host big, phones small) ----------
+const podiumT0 = {}; // tournament code -> when its podium was first shown here
 function podium(t, small) {
   const r = t.ranking, slots = [[r[1], 2], [r[0], 1], [r[2], 3]].filter(([i]) => i != null);
-  return `<div class="podium ${small ? 'small' : ''}">${slots.map(([i, k]) => `<div class="pod p${k}">
+  const el = (Date.now() - (podiumT0[t.code] ??= Date.now())) / 1000;
+  return `<div class="podium ${small ? 'small' : ''}" style="--el:${el}s">${slots.map(([i, k]) => `<div class="pod p${k}">
       <div class="who">${ticon(i, small ? '' : 'l')}<div class="nm ${k === 1 ? 'gold' : ''}">${esc(tn(i))}</div><div class="pl">${esc(t.teams[i].players.map(pn).join(' & '))}</div></div>
       <div class="blk">${k}</div></div>`).join('')}</div>`;
 }

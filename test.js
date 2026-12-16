@@ -377,6 +377,8 @@ for (const format of ['kup', 'nokaut', 'liga']) {
   assert(!Tn.tick(T, 0, rnd));                                                       // the human has no partner yet
   const bot = T.players.find(p => p.bot && !Tn.partnerOf(T, p.id)).id;
   Tn.act(T, me.id, { type: 'pick', pid: bot }, 0, rnd); Tn.botStep(T, 0, rnd);
+  assert.throws(() => Tn.act(T, me.id, { type: 'tdone' }, 0, rnd), /ime tima/);    // no confirming without a name
+  assert.throws(() => Tn.act(T, me.id, { type: 'tname', name: '   ' }, 0, rnd), /ime tima/);
   Tn.act(T, me.id, { type: 'tname', name: 'Asovi' }, 0, rnd);
   Tn.act(T, me.id, { type: 'ticon', icon: 'HK' }, 0, rnd);
   assert(!Tn.tick(T, 0, rnd));                                                       // name and icon, but not confirmed

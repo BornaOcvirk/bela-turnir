@@ -19,6 +19,7 @@
 :root{--abyss:#121212;--deep:#262626;--panel:#1a1a1a;--ring:#4a4a46;--ink:#ececec;--mute:#9a9a9a;--cyan:#4fa877;--green:#1f5a3c;--on:#fbf8ef;--pink:#ef6b6b;--gold:#e0a24a;--dkcyan:#1f5a3c;--dkpink:#4a1c1c;--dkgold:#6b4a1a;--hl:#1f2a23;
   --silver:#c9d6e8;--bronze:#d08a4e;--px:0 0 0 2px var(--abyss),0 0 0 4px var(--ring),0 4px 0 4px var(--deep)}
 *{box-sizing:border-box}
+[hidden]{display:none!important} /* overlays (camera, gallery) set display themselves */
 html{scrollbar-gutter:stable} /* the page doesn't shift sideways when a scrollbar comes or goes */
 html,body{margin:0;background:var(--abyss);color:var(--ink);-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
 body{font:400 22px/1.15 VT,ui-monospace,monospace;min-height:100vh;min-height:100dvh; /* dvh: the part you see, so a short screen never scrolls */-webkit-tap-highlight-color:transparent;
@@ -34,7 +35,17 @@ h2{font-size:34px;font-weight:400;margin:0 0 10px;color:var(--cyan)}
 h3{font-size:26px;font-weight:400;margin:14px 0 6px;color:var(--cyan)}
 p{margin:8px 0}
 .mute{color:var(--mute)}.pink{color:var(--pink)}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.small{font-size:19px}.center{text-align:center}
-.suits{display:flex;gap:6px;justify-content:center}.suit{width:48px;height:48px;vertical-align:middle}.suit.s{width:24px;height:24px;margin-right:6px}.suit.l{width:96px;height:96px}
+.suits{display:flex;gap:6px;justify-content:center}
+h2 .suit.s,h3 .suit.s{position:relative;top:-.08em} /* 'middle' sits a little low next to the big pixel font */
+.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.icons button{padding:6px;background:var(--deep);border:0;cursor:pointer;box-shadow:0 0 0 2px var(--ring)}
+.icons button.on{box-shadow:0 0 0 3px var(--cyan);background:var(--green)}.icons button:disabled{opacity:.2;cursor:default}.icons .suit{width:100%;height:auto;aspect-ratio:1;display:block}
+.iconsel .sum{display:flex;align-items:center;gap:12px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.iconsel .sum .suit{width:40px;height:40px}.iconsel .sum .noicon{width:40px;height:40px;margin:0}.iconsel .chev{margin-left:auto;font-size:28px;transition:transform .35s ease}
+.iconsel .drop{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .3s ease} /* slides open to its own height */
+.iconsel .drop>.icons{min-height:0;overflow:hidden;padding:3px;transition:margin-top .35s ease}
+.iconsel.open .drop{grid-template-rows:1fr;opacity:1}.iconsel.open .drop>.icons{margin-top:14px}.iconsel.open .chev{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.iconsel .drop,.iconsel .drop>.icons,.iconsel .chev{transition:none}}
+.noicon{display:inline-block;width:24px;height:24px;margin-right:6px;vertical-align:middle;outline:2px dashed var(--ring);outline-offset:-2px}.suit{width:48px;height:48px;vertical-align:middle}.suit.s{width:24px;height:24px;margin-right:6px}.suit.l{width:96px;height:96px}
 .box{background:var(--panel);box-shadow:var(--px);padding:14px 16px;margin:20px 4px}
 .box.ok{box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan),0 4px 0 4px var(--dkcyan)}
 .btn{font:inherit;font-size:25px;color:var(--ink);background:var(--panel);border:0;border-radius:0;padding:8px 14px;cursor:pointer;
@@ -156,7 +167,7 @@ main.host .box.bbox{width:calc(100vw - 64px);margin-left:calc(50% - 50vw + 32px)
 @keyframes appear{from{opacity:0}}@keyframes dim{from{opacity:1}}
 .bracket .fade{animation:dim .6s ease-in-out .3s both}
 .bracket .nw{animation:appear .6s ease-out both;animation-delay:calc(1s + var(--k,0) * .08s)}
-.tbl tr.fly td{background:var(--hl)}
+.tbl tr.fly td{background:var(--green)}
 .bbox h2~.bracket .blab.W,.bbox h2~.bracket .blab.L{visibility:hidden} /* the box heading already names the bracket */
 .tbl .mv{width:56px}.tbl .up{color:var(--cyan)}.tbl .down{color:var(--pink)}.tbl .same{color:var(--ink)}.tbl .pts{color:var(--gold);font-size:1.15em}
 /* podium */
@@ -181,6 +192,59 @@ main.host .box.rest{width:min(600px,100%);margin:0 auto}
 .screen-out{opacity:0;transform:translateY(-8px);transition:opacity .35s ease-in,transform .35s ease-in}
 @media (prefers-reduced-motion:reduce){.dot,.screen-in,.screen-in .match{animation:none}.screen-out{transition:none}}
 @media (max-width:1000px){.cols2,.cols3{grid-template-columns:1fr}}
+/* pixel icons */
+.ico{display:inline-block;vertical-align:middle;height:1.2em;width:auto;shape-rendering:crispEdges}
+/* drawer tabs */
+.tabs{display:flex;gap:6px;margin:0 0 14px}.tabs .ico{margin-right:6px}.tabs .btn{flex:1;font-size:21px;padding:6px 4px;margin:4px 3px}
+/* music (phone) */
+.song{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:2px dashed var(--deep)}.song:last-child{border-bottom:0}
+.song img.art,.song .art{width:44px;height:44px;flex:0 0 44px;image-rendering:pixelated;background:var(--deep)}
+.song .t{flex:1;min-width:0}.song .t b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .t small{display:block;color:var(--mute);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .n{color:var(--gold);width:1.4em;text-align:right}
+.vote{font:inherit;font-size:22px;color:var(--ink);background:var(--panel);border:0;padding:2px 8px;cursor:pointer;box-shadow:0 0 0 2px var(--ring);display:flex;align-items:center;gap:4px}
+.vote .suit{width:22px;height:22px;margin:0;filter:grayscale(1) brightness(.7)}.vote{color:#8a8a8a}.vote.on{color:#c42a2c} /* the count in the heart's lighter colour: grey heart before you vote, red after */
+.vote.on{box-shadow:0 0 0 2px var(--pink)}.vote.on .suit{filter:none}.vote.mine{opacity:.6;cursor:default}
+.x{font:inherit;font-size:24px;background:none;border:0;color:var(--pink);cursor:pointer;padding:0 6px}
+.add{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;background:var(--green);color:var(--on);border:0;cursor:pointer;box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan)}
+.add .ico{height:18px;display:block}
+.add:disabled{background:var(--deep);color:var(--mute);box-shadow:none}
+.srch{display:flex;gap:8px;align-items:center}.srch input{flex:1;font-size:22px}
+/* photos (phone) */
+.snapbtn{width:100%;font-size:30px;padding:14px}.snapbtn .ico{height:1.1em;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid button{padding:0;border:0;background:var(--deep);aspect-ratio:1;cursor:pointer;box-shadow:0 0 0 2px var(--ring)}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.bigph{width:100%;display:block;box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--ring)}
+#cam{position:fixed;inset:0;z-index:50;background:#000}#cam video{width:100%;height:100%;object-fit:cover}#cam.front video{transform:scaleX(-1)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:camflash .35s ease-out}@keyframes camflash{from{opacity:.9}}
+.camx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;font:inherit;font-size:44px;line-height:1;color:#fff;background:#0008;border:0;width:56px;height:56px;cursor:pointer}
+.cambar{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}
+.shutter{width:82px;height:82px;border:0;background:#fff;cursor:pointer;box-shadow:0 0 0 6px #000,0 0 0 10px #fff}.shutter:active{transform:scale(.92)}
+.camflip{font:inherit;font-size:40px;color:#fff;background:#0008;border:0;width:62px;height:62px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--green);color:var(--on);padding:8px 16px;font-size:24px;
+  box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--cyan)}#toast.bad{background:var(--dkpink);color:var(--pink);box-shadow:0 0 0 2px var(--abyss),0 0 0 4px var(--pink)}
+/* host: music and photo bar at the bottom */
+main.host{padding-bottom:120px}
+#hostbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:18px;padding:10px 24px;background:var(--abyss);box-shadow:0 -2px 0 var(--ring);font-size:22px}
+#hostbar .ico{height:34px}#hostbar img.art{width:56px;height:56px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ring)}
+#hostbar .now{min-width:0;flex:0 1 32%}#hostbar .now b{display:block;font-weight:400;font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hostbar .now small,#hostbar .nx small{color:var(--mute);font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hostbar .nx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hostbar .btn{font-size:22px;padding:4px 12px}
+#hostbar .hv{margin-right:4px;color:#c42a2c} /* the lighter red of the heart picture */#hostbar .hv .suit{width:20px;height:20px;margin:0 3px 0 0;vertical-align:-3px} /* number on the song's text line */
+#hostbar .ph{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* host: new photo pops up, polaroid style */
+#pops{position:fixed;right:28px;bottom:100px;z-index:9;pointer-events:none}
+.pop{background:#ececec;padding:10px 10px 6px;box-shadow:0 0 0 3px var(--abyss),6px 8px 0 3px #0008;transform:rotate(3deg);animation:popin .5s ease-out both}
+.pop img{display:block;width:300px;height:300px;object-fit:cover}.pop div{color:#1b1b18;text-align:center;font-size:24px;padding-top:4px}
+.pop.out{animation:popout .5s ease-in both}@keyframes popin{from{transform:translate(120%,0) rotate(12deg)}}@keyframes popout{to{transform:translate(120%,0) rotate(12deg)}}
+/* host: gallery */
+#gal{position:fixed;inset:0;z-index:40;background:var(--abyss);display:flex;flex-direction:column;padding:18px 28px}
+#gal .top{display:flex;align-items:center;gap:14px}#gal .top h2{margin:0;flex:1}
+#gal .show{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:16px}
+#gal .show figure{margin:0;max-height:100%;display:flex;flex-direction:column;align-items:center}
+#gal .show img{max-width:100%;max-height:calc(100vh - 190px);box-shadow:0 0 0 4px var(--abyss),0 0 0 8px var(--ring)}#gal figcaption{font-size:26px;margin-top:14px;color:var(--mute)}
+#gal .grid{overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));padding:8px;margin-top:12px}
+#gal .grid .cell{position:relative}#gal .grid .cell .x{position:absolute;top:2px;right:2px;background:#000a}
 </style>
 </head>
 <body>
@@ -188,10 +252,17 @@ main.host .box.rest{width:min(600px,100%);margin:0 auto}
 <div id="shade" onclick="toggleMenu(false)"></div>
 <div id="dwrap"><aside id="drawer" aria-label="Moje igre"><div id="drawerIn"></div></aside></div>
 <main id="app"></main>
+<div id="cam" hidden><video id="camv" autoplay playsinline muted></video><div id="flash"></div>
+  <button class="camx" onclick="closeCam()" aria-label="Zatvori">×</button>
+  <div class="cambar"><button class="camflip" onclick="flipCam()" aria-label="Okreni kameru">↻</button><button class="shutter" onclick="snap()" aria-label="Slikaj"></button><span></span></div></div>
+<input type="file" id="camfile" accept="image/*" capture="environment" hidden onchange="sendFile(this.files[0]);this.value=''">
+<div id="hostbar" hidden></div><div id="pops"></div><div id="gal" hidden></div><div id="toast" hidden></div>
 <script src="bela.js"></script>
 <script>
 document.addEventListener('gesturestart', e => e.preventDefault()); // iPhone Safari ignores user-scalable=no for pinch
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], app = $('#app');
+// Replace a part of the page only when its content changed: rebuilding it on every live update made the photos reload.
+const setHTML = (el, html) => { if (el._html !== html) { el.innerHTML = html; el._html = html; } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const keep = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -230,6 +301,20 @@ const ord = m => T().teams[m.b].players.includes(S.you) ? [1, 0] : [0, 1]; // di
 const poolName = m => ({ W: 'gornja grana', L: 'donja grana', S: 'polufinale', F: 'FINALE', B: 'za 3. mjesto' })[m.pool] ?? '';
 const fmtName = f => ({ kup: 'Dvostruki kup (gornja i donja grana)', nokaut: 'Nokaut (jedan poraz, kao nogomet)', liga: 'Liga (svatko sa svakim)' })[f];
 const CHECK = '<svg class="chk" viewBox="0 0 7 6"><path fill="currentColor" d="M0 2h1v1H0zM1 3h1v1H1zM2 4h1v1H2zM3 3h1v1H3zM4 2h1v1H4zM5 1h1v1H5zM6 0h1v1H6z"/></svg>';
+// Pixel icons: one letter per pixel, drawn as SVG squares like the lobby characters.
+const pix = (rows, pal) => `<svg class="ico" viewBox="0 0 ${rows[0].length} ${rows.length}" aria-hidden="true">${rows.flatMap((r, y) => [...r].map((c, x) =>
+  pal[c] ? `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>` : '')).join('')}</svg>`;
+const ICON = {
+  plus: pix(['..a..', '..a..', 'aaaaa', '..a..', '..a..'], { a: '#fbf8ef' }), // centred in their boxes, unlike the font's + and ✓
+  check: pix(['......a', '.....aa', 'a...aa.', 'aa.aa..', '.aaa...', '..a....'], { a: '#9a9a9a' }),
+  note: pix(['.....aaa..', '.....abaa.', '.....a.bba', '.....a..ba', '.....a...a', '.....a....', '.....a....', '..aaaa....', '.abbaa....', '.aaaaa....', '..aaa.....'],
+    { a: '#e0a24a', b: '#6b4a1a' }),
+  cam: pix(['....kkkk......', 'kkkkkyykkkkkkk', 'kggggggggggggk', 'kggggkkkkggggk', 'kgggkllllkgggk', 'kgggklwllkgggk', 'kgggkllllkgggk', 'kggggkkkkggggk',
+    'kggggggggggggk', 'kkkkkkkkkkkkkk'], { k: '#3a3a36', g: '#c9c4b5', l: '#1f5a3c', w: '#ececec', y: '#e0a24a' }),
+};
+// A team's icon (chosen in the teams phase; teams from before icons existed keep their suit by index).
+const iconImg = (id, cls = '') => `<img class="suit ${cls}" src="${iconSrc(id)}" alt="">`;
+const ticon = (i, cls = '') => iconImg(T().teams[i]?.icon ?? 'HKPT'[((i % 4) + 4) % 4], cls);
 const suitsRow = (cls = '') => `<div class="suits">${[0, 1, 2, 3].map(i => suit(i, cls)).join('')}</div>`;
 
 // ---------- network ----------
@@ -238,7 +323,7 @@ async function api(body) {
   let r, out;
   try { r = await fetch('/api', { method: 'POST', body: JSON.stringify({ code: me.code, token: me.token, ...body }) }); out = await r.json(); }
   catch { out = { error: 'Nema veze sa serverom' }; }
-  if (!r?.ok) { err = out.error; render(true); throw new Error(out.error); }
+  if (!r?.ok) { err = out.error; if (document.body.classList.contains('menu')) toast(err, true); render(true); throw new Error(out.error); }
   return out;
 }
 const act = body => api(body).catch(() => {});
@@ -251,6 +336,7 @@ function listen() {
     S = JSON.parse(e.data); S.recv = Date.now();
     if (err.startsWith('Turnir trenutno')) err = '';
     if (HOST && S.backup) { me.backup = S.backup; keep('turnir-host', me); }
+    if (HOST) hostExtras(prev);
     if (HOST && prev?.t.phase === 'play' && S.t.phase === 'play' && S.t.round > prev.t.round) return startInter(prev.t);
     if (inter && S.t.phase !== 'play') return endInter(); // the tournament ended during the countdown: show the podium
     if (HOST && prev?.t.phase === 'teams' && S.t.phase === 'play') enter = 'screen'; // the first round's matches
@@ -292,12 +378,12 @@ async function join() {
 // ---------- render (never while someone is typing: a push would wipe the input) ----------
 function render(force) {
   const a = document.activeElement;
-  if (!force && (inter || (a?.tagName === 'INPUT' && app.contains(a)))) { pending = true; return; }
+  if (!force && (inter || a?.tagName === 'INPUT')) { pending = true; return; } // the song search box in the menu counts too
   pending = false;
-  const menu = !HOST && S && (T().phase === 'play' || T().phase === 'done');
+  const menu = !HOST && S && me.token;
   document.body.classList.toggle('hasmenu', !!menu);
   if (!menu) document.body.classList.remove('menu');
-  else if (document.body.classList.contains('menu')) $('#drawerIn').innerHTML = pregled();
+  else if (document.body.classList.contains('menu')) setHTML($('#drawerIn'), drawer());
   // the lobby room is moved in place, never rebuilt, so the characters can walk
   if (!HOST && S && T().phase === 'lobby' && $('#room') && !err) { $('#lobbyInfo').innerHTML = lobbyInfo(); return syncRoom(); }
   app.className = HOST ? 'host' : '';
@@ -434,11 +520,13 @@ function teamsPlayer() {
     const saved = t.tnames[S.you] || '';
     return `${clock}<div class="box center ok"><h2>Vi ste tim!</h2><p>Ti i <span class="cyan">${esc(pn(partner))}</span></p>
         <p class="mute small">Partnera više ne možete mijenjati.</p></div>
-      <div class="box ${saved ? 'ok' : ''}" id="tbox">
-        <p id="tline">${saved ? `${CHECK}Ime tima: <b class="gold">${esc(saved)}</b>` : '<span class="mute">Upišite ime tima (bilo tko od vas dvoje):</span>'}</p>
-        <div class="row"><input id="tname" maxlength="20" placeholder="npr. Asovi" value="${esc(saved)}"
-            oninput="tnameTyping(this)" onkeydown="if(event.key==='Enter')saveTname()">
-          <button id="tbtn" class="btn ${saved ? 'on' : 'main'}" style="flex:0 0 auto" onclick="saveTname()">${saved ? 'Spremljeno' : 'Spremi'}</button></div></div>`;
+      ${t.tdone?.[S.you] ? `<div class="box center ok">${iconImg(t.ticons?.[S.you] || 'H', 'l')}<h2>${saved ? esc(saved) : '<span class="mute">bez imena</span>'}</h2>
+          <p>${CHECK}Potvrđeno – čekamo ostale timove.</p>${t.ticons?.[S.you] ? '' : '<p class="mute small">Znak ćete dobiti nasumično.</p>'}
+          <button class="link" onclick="act({type:'tdone',on:false})">promijeni</button></div>`
+      : `<div class="box"><p class="mute">Ime tima:</p>
+          <div class="row"><input id="tname" maxlength="20" placeholder="npr. Asovi" value="${esc(tdraft ?? saved)}" oninput="tdraft=this.value" onkeydown="if(event.key==='Enter')confirmTeam()">
+            <button class="btn main" style="flex:0 0 auto" onclick="confirmTeam()">Potvrdi</button></div></div>
+        ${iconPicker(partner)}`}`;
   }
   const asked = t.players.filter(p => t.picks[p.id] === S.you && !partnerOf(p.id));
   return `${clock}
@@ -452,6 +540,18 @@ function teamsPlayer() {
       <div id="plist" style="margin-top:10px">${plist()}</div>
       <p class="mute small">Partner mora potvrditi. Tko ostane bez para, dobije nasumičnog partnera.</p></div>`;
 }
+// The team's icon: suits and the face cards; icons other teams took are greyed out.
+let iconsOpen = false; // the icon dropdown stays as it was when the screen is redrawn
+// open/close on the element that is there (not a redraw), so the slide animates
+function toggleIcons(btn) { iconsOpen = !iconsOpen; btn.closest('.iconsel').classList.toggle('open', iconsOpen); btn.setAttribute('aria-expanded', iconsOpen); }
+const ICON_NAMES = { J: 'Dečko', Q: 'Dama', K: 'Kralj', A: 'As' }, SUIT_NAMES = { H: 'Herc', K: 'Karo', P: 'Pik', T: 'Tref' };
+function iconPicker(partner) {
+  const t = T(), mine = t.ticons?.[S.you], taken = new Set(Object.entries(t.ticons ?? {}).filter(([p]) => p !== S.you && p !== partner).map(([, x]) => x));
+  return `<div class="box iconsel ${iconsOpen ? 'open' : ''}">
+    <button class="sum" aria-expanded="${iconsOpen}" onclick="toggleIcons(this)"><span class="mute">Znak tima:</span>${mine ? iconImg(mine) : '<span class="noicon"></span><span class="mute small">nasumično</span>'}<span class="chev">▾</span></button>
+    <div class="drop"><div class="icons">${ICONS.map(x => `<button class="${x === mine ? 'on' : ''}" ${taken.has(x) ? 'disabled' : ''} onclick="act({type:'ticon',icon:'${x}'})"
+      title="${x.length === 1 ? SUIT_NAMES[x] : ICON_NAMES[x[1]] + ' ' + SUIT_NAMES[x[0]]}">${iconImg(x)}</button>`).join('')}</div></div></div>`;
+}
 // Partner list, filtered by the search field; players already in a team are left out.
 function plist() {
   const t = T(), mine = t.picks[S.you], q = search.trim().toLowerCase();
@@ -462,15 +562,13 @@ function plist() {
     return `<button class="btn pick ${on ? 'on' : ''}" onclick="${click}">
       <span>${esc(p.name)}</span><span class="small ${asks ? 'gold' : 'mute'}">${asks ? 'pita tebe' : on ? 'čeka potvrdu' : ''}</span></button>`; }).join('');
 }
-function tnameTyping(el) {
-  const saved = T().tnames[S.you] || '', same = el.value.trim() === saved && saved;
-  $('#tbtn').textContent = same ? 'Spremljeno' : 'Spremi';
-  $('#tbtn').className = 'btn ' + (same ? 'on' : 'main');
-}
-async function saveTname() {
-  const el = $('#tname');
-  await api({ type: 'tname', name: el.value }).catch(() => null);
-  el.blur(); render(true);
+let tdraft = null; // the team name as typed: survives the screen being redrawn, saved by "Potvrdi"
+async function confirmTeam() {
+  try {
+    if (tdraft != null && tdraft.trim() !== (T().tnames[S.you] || '')) await api({ type: 'tname', name: tdraft });
+    tdraft = null;
+    await api({ type: 'tdone' });
+  } catch {}
 }
 
 const myMatches = () => T().matches.filter(m => four(m).includes(S.you));
@@ -489,7 +587,7 @@ function igra() {
     const out = t.format === 'kup' ? t.teams[ti].losses >= 2 : t.format === 'nokaut' && t.teams[ti].losses >= 1 && !(lostSemi && !third);
     const msg = !out ? (lostSemi ? 'Igrate za 3. mjesto – čekate drugo polufinale…' : 'Čekate sljedeće kolo…')
       : third && [third.a, third.b].includes(ti) ? 'Vaše igre su gotove – čekamo kraj finala.' : t.format === 'kup' ? 'Ispali ste s dva poraza. Hvala na igri!' : 'Ispali ste. Hvala na igri!';
-    return `<div class="box center">${suit(ti, 'l')}<h2>${esc(tn(ti))}</h2>
+    return `<div class="box center">${ticon(ti, 'l')}<h2>${esc(tn(ti))}</h2>
       ${out ? `<p>${msg}</p>` : `<p>${msg}</p><p class="mute small">${t.matches.some(x => x.round === t.round && x.w == null) ? 'Ostale igre ovog kola još traju.' : ''}</p>`}</div>`;
   }
   return matchView(m, true);
@@ -500,7 +598,7 @@ function matchView(m, live) {
     const opp = side(m, ord(m)[1]);
     if (buzzed !== m.id) { buzzed = m.id; navigator.vibrate?.([200, 100, 200]); }
     return `<div class="box center ok"><p class="mute">Kolo ${m.round}${m.pool ? ' · ' + poolName(m) : ''}</p>
-      <h2>Vaš sljedeći protivnik je:</h2>${suit(opp, 'l')}
+      <h2>Vaš sljedeći protivnik je:</h2>${ticon(opp, 'l')}
       <div class="big" style="font-size:60px;margin:6px 0">${esc(tn(opp))}</div>
       <p>${esc(T().teams[opp].players.map(pn).join(' & '))}</p>
       <p class="small mute">Blok vodi: <span class="cyan">${esc(pn(m.scorer))}</span></p>
@@ -511,7 +609,7 @@ function matchView(m, live) {
   const series = `<p class="small"><span class="cyan">${prevOf(m).length + 1}. igra</span> · igre ${o.map(i => gw(m, i)).join(' : ')} <span class="mute">(${bo3() ? 'na 2 dobivene' : '2 igre'})</span></p>`
     + prevOf(m).map((g, k) => { const t = totals(g.hands); return `<p class="small mute">${k + 1}. igra: ${o.map(i => t[i]).join(' – ')}${g.belot != null ? ' (belot)' : ''} · pobjeda ${esc(tn(side(m, g.w)))}</p>`; }).join('');
   const head = `<div class="box"><p class="mute small">Kolo ${m.round}${m.pool ? ' · ' + poolName(m) : ''}</p>
-    <h2>${ord(m).map(i => suit(side(m, i), 's') + esc(tn(side(m, i)))).join(' <span class="mute">vs</span> ')}</h2>
+    <h2>${ord(m).map(i => ticon(side(m, i), 's') + esc(tn(side(m, i)))).join(' <span class="mute">vs</span> ')}</h2>
     <p class="small mute">${ord(m).map(i => esc(T().teams[side(m, i)].players.map(pn).join(' & '))).join(' · ')}</p>
     <p class="small">Blok vodi: <span class="cyan">${esc(pn(m.scorer))}</span>${live && !scorer ? ` <button class="link" onclick="act({type:'take',match:'${m.id}'})">uzmi blok</button>` : ''}</p>${series}</div>`;
   let foot = '';
@@ -605,15 +703,143 @@ async function delHand() {
 
 // ---------- player: game history menu ----------
 function toggleMenu(open = !document.body.classList.contains('menu')) {
-  if (open) { look = null; $('#drawerIn').innerHTML = pregled(); }
+  if (open) { look = null; bigPhoto = null; if (!played()) tab = tab === 'igre' ? 'glazba' : tab; setHTML($('#drawerIn'), drawer()); }
   document.body.classList.toggle('menu', open);
+}
+// ---------- player: the menu: my games, music, photos ----------
+let tab = 'glazba', found = null, bigPhoto = null;
+const played = () => T().phase === 'play' || T().phase === 'done';
+const byName = id => id === 'host' ? 'Organizator' : pn(id);
+function drawer() {
+  const tabs = [...(played() ? [['igre', 'Moje igre', '']] : []), ['glazba', 'Glazba', ICON.note], ['fotke', 'Fotke', ICON.cam]];
+  return `<div class="tabs">${tabs.map(([k, label, ic]) => `<button class="btn ${tab === k ? 'on' : ''}" onclick="tab='${k}';bigPhoto=null;render(true)">${ic}${label}</button>`).join('')}</div>`
+    + (tab === 'glazba' ? glazba() : tab === 'fotke' ? fotke() : pregled());
+}
+const songRow = (x, extra = '') => `<div class="song">${x.img ? `<img class="art" src="${esc(x.img)}" alt="">` : '<span class="art"></span>'}
+  <div class="t"><b>${esc(x.name)}</b><small>${esc(x.artist)}${x.by ? ' · dodao ' + esc(byName(x.by)) : ''}</small></div>${extra}</div>`;
+function glazba() {
+  const t = T(), m = S.music ?? {};
+  if (!m.ready) return '<p class="mute">Glazba nije uključena na ovom serveru.</p>';
+  const listed = new Set([...t.songs, t.nextUp, t.playing].filter(Boolean).map(x => x.uri)), mine = t.songs.filter(x => x.by === S.you).length;
+  return `${t.playing ? `<div class="box" style="margin-top:0"><h3 style="margin-top:0">${ICON.note} Sada svira</h3>${songRow(t.playing)}</div>` : ''}
+    <div class="box">${m.linked ? `<div class="srch"><input id="sq" placeholder="pjesma ili izvođač" value="${esc(found?.q ?? '')}" onkeydown="if(event.key==='Enter')searchSong()">
+      <button class="btn main" onclick="searchSong()">Traži</button></div>
+      ${found ? found.tracks.map(x => songRow(x, `<button class="add" ${listed.has(x.uri) || mine >= 3 ? 'disabled' : ''} onclick="addSong('${esc(x.uri)}')" aria-label="${listed.has(x.uri) ? 'Već na popisu' : 'Dodaj'}">${listed.has(x.uri) ? ICON.check : ICON.plus}</button>`)).join('') || '<p class="mute">Ništa nije nađeno.</p>' : ''}
+      <p class="mute small">Možeš imati najviše 3 pjesme na čekanju (${mine}/3).</p>` : '<p class="mute">Organizator još nije povezao Spotify – pjesme se mogu dodavati kad ga poveže.</p>'}</div>
+    <div class="box"><h3 style="margin-top:0">Na redu</h3>
+    ${t.nextUp ? songRow(t.nextUp, '<span class="mute small">sljedeća</span>') : ''}
+    ${t.songs.map((x, k) => songRow(x, `<button class="vote ${x.votes.includes(S.you) ? 'on' : ''} ${x.by === S.you ? 'mine' : ''}" ${x.by === S.you ? 'disabled' : ''}
+        onclick="act({type:'vote',song:'${x.id}'})">${suit(0, 's')}${x.votes.length}</button>${x.by === S.you ? `<button class="x" onclick="act({type:'delSong',song:'${x.id}'})" aria-label="Makni">×</button>` : ''}`)).join('')
+      || (t.nextUp ? '' : '<p class="mute">Još nema pjesama – dodaj prvu!</p>')}
+    <p class="mute small">Pjesma s najviše ${suit(0, 's')} ide prva.</p></div>`;
+}
+async function searchSong() {
+  const q = $('#sq')?.value.trim();
+  if (!q) return;
+  $('#sq').blur();
+  const out = await api({ type: 'searchSong', q }).catch(() => null);
+  if (out) found = { q, tracks: out.tracks };
+  render(true);
+}
+const addSong = uri => api({ type: 'addSong', uri }).then(() => toast('Dodano ✓'), () => {});
+function fotke() {
+  const ph = [...(S.photos ?? [])].reverse();
+  if (bigPhoto) {
+    const x = ph.find(p => p.id === bigPhoto);
+    if (x) return `<p><button class="link" onclick="bigPhoto=null;render(true)">← natrag</button></p><img class="bigph" src="/photo/${T().code}/${x.id}" alt="">
+      <p class="mute">${esc(byName(x.by))} · ${new Date(x.at).toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' })}
+      ${x.by === S.you ? ` · <button class="link pink" onclick="api({type:'delPhoto',id:'${x.id}'}).then(()=>{bigPhoto=null;render(true)},()=>{})">obriši</button>` : ''}</p>`;
+  }
+  return `<button class="btn main snapbtn" onclick="openCam()">${ICON.cam}Slikaj</button>
+    <p class="mute small center">Slika odmah ide u zajedničku galeriju.</p>
+    ${ph.length ? `<div class="grid">${ph.map(x => `<button onclick="bigPhoto='${x.id}';render(true)"><img src="/photo/${T().code}/${x.id}?t" loading="lazy" alt=""></button>`).join('')}</div>`
+      : '<p class="mute center">Još nema slika.</p>'}`;
+}
+function toast(msg, bad) {
+  const el = $('#toast'); el.textContent = msg; el.className = bad ? 'bad' : ''; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200);
+}
+
+// ---------- camera: snap and it's sent, no editing ----------
+let camStream = null, camFront = false;
+async function openCam() {
+  if (!navigator.mediaDevices?.getUserMedia) return $('#camfile').click(); // plain http on home Wi-Fi: the phone's own camera app
+  try {
+    camStream?.getTracks().forEach(x => x.stop());
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFront ? 'user' : 'environment', width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false });
+  } catch { return $('#camfile').click(); }
+  $('#camv').srcObject = camStream; $('#cam').classList.toggle('front', camFront); $('#cam').hidden = false;
+}
+function closeCam() { camStream?.getTracks().forEach(x => x.stop()); camStream = null; $('#cam').hidden = true; }
+function flipCam() { camFront = !camFront; openCam(); }
+function snap() {
+  const v = $('#camv');
+  if (!v.videoWidth) return;
+  $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+  sendImage(v, v.videoWidth, v.videoHeight);
+}
+async function sendFile(f) { if (f) try { const b = await createImageBitmap(f); sendImage(b, b.width, b.height); } catch { toast('To nije slika', true); } }
+// Full photo at most 1280 px, a 320 px thumbnail for the grids; both JPEG, sent in one go.
+async function sendImage(src, w, h) {
+  const jpeg = (max, q) => { const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return new Promise(r => c.toBlob(r, 'image/jpeg', q)); };
+  const [thumb, full] = await Promise.all([jpeg(320, 0.7), jpeg(1280, 0.82)]);
+  try {
+    const r = await fetch('/photo', { method: 'POST', headers: { 'x-code': me.code, 'x-token': me.token, 'x-thumb': String(thumb.size) }, body: new Blob([thumb, full]) });
+    const out = await r.json().catch(() => ({}));
+    r.ok ? toast('Poslano ✓') : toast(out.error || 'Slanje nije uspjelo', true);
+  } catch { toast('Nema veze sa serverom', true); }
+}
+
+// ---------- host: music and photo bar, new-photo pop-ups, gallery (outside #app: they update during the countdown too) ----------
+function hostExtras(prev) {
+  const t = T(), m = S.music ?? {}, bar = $('#hostbar'), ph = S.photos ?? [];
+  bar.hidden = false;
+  const top = t.songs.slice(0, 3), ctl = m.linked ? `<button class="btn" onclick="musicCtl('${t.musicOn ? 'pause' : 'play'}')">${t.musicOn ? '⏸' : '▶ Pusti'}</button><button class="btn" onclick="musicCtl('next')">⏭</button>`
+    : m.ready ? '<button class="btn main" onclick="spotifyLogin()">Poveži Spotify</button>' : '';
+  setHTML(bar, (m.ready ? `${ICON.note}${t.playing?.img ? `<img class="art" src="${esc(t.playing.img)}" alt="">` : ''}
+    <div class="now"><small>${m.err ? `<span class="pink">${esc(m.err)}</span>` : t.playing ? 'Sada svira' : m.linked ? 'Spotify povezan ✓ – dodajte pjesme na mobitelu (☰ → Glazba)' : 'Glazba: poveži Spotify'}</small>
+      ${t.playing ? `<b>${esc(t.playing.name)} – ${esc(t.playing.artist)}</b>${t.playing.by ? `<small>dodao ${esc(byName(t.playing.by))}</small>` : ''}` : ''}</div>
+    <div class="nx">${t.nextUp || top.length ? `<small>Sljedeće</small>${[t.nextUp, ...top].filter(Boolean).slice(0, 3).map((x, k) => `${k + 1}. ${esc(x.name)}${x.votes ? ` <span class="hv">${suit(0, 's')}${x.votes.length}</span>` : ''}`).join(' · ')}` : ''}</div>${ctl}` : '')
+    + `<div class="ph">${ICON.cam}<span>${ph.length}</span><button class="btn" onclick="openGal()">Galerija</button></div>`);
+  // photos that arrived since the last update pop up one after another (not the ones there when the page opened)
+  if (prev?.photos) { const old = new Set(prev.photos.map(x => x.id)); popQ.push(...ph.filter(x => !old.has(x.id))); popNext(); }
+  if (gal) drawGal();
+}
+const musicCtl = d => api({ type: 'musicCtl', do: d }).catch(() => {});
+const spotifyLogin = () => api({ type: 'spotifyLogin' }).then(out => location.href = out.url, () => {});
+const popQ = []; let popping = false;
+function popNext() {
+  if (popping || !popQ.length) return;
+  popping = true;
+  const x = popQ.shift(), el = document.createElement('div');
+  el.className = 'pop'; el.innerHTML = `<img src="/photo/${T().code}/${x.id}" alt=""><div>${esc(byName(x.by))}</div>`;
+  $('#pops').replaceChildren(el);
+  setTimeout(() => el.classList.add('out'), 5000);
+  setTimeout(() => { el.remove(); popping = false; popNext(); }, 5500);
+}
+let gal = null; // { grid, i, timer }
+function openGal() { gal = { grid: false, i: 0, timer: setInterval(() => { if (!gal.grid) { gal.i++; drawGal(); } }, 5000) }; drawGal(); }
+function closeGal() { clearInterval(gal?.timer); gal = null; $('#gal').hidden = true; }
+function drawGal() {
+  const ph = S.photos ?? [], el = $('#gal'), x = ph.length ? ph[((gal.i % ph.length) + ph.length) % ph.length] : null;
+  el.hidden = false;
+  setHTML(el, `<div class="top">${ICON.cam}<h2>Galerija · ${ph.length}</h2>
+    <button class="btn" onclick="gal.grid=!gal.grid;drawGal()">${gal.grid ? 'Prezentacija' : 'Sve slike'}</button>
+    ${ph.length ? `<a class="btn" href="/photos.zip?code=${me.code}&token=${encodeURIComponent(me.token)}" download>preuzmi sve (.zip)</a>` : ''}
+    <button class="btn" onclick="closeGal()">× zatvori</button></div>`
+    + (!x ? '<div class="show"><p class="mute">Još nema slika – igrači slikaju na mobitelu (☰ → Fotke).</p></div>'
+      : gal.grid ? `<div class="grid">${[...ph].reverse().map(p => `<div class="cell"><button onclick="gal.grid=false;gal.i=${ph.indexOf(p)};drawGal()"><img src="/photo/${T().code}/${p.id}?t" alt=""></button>
+          <button class="x" onclick="api({type:'delPhoto',id:'${p.id}'}).catch(()=>{})" aria-label="Obriši">×</button></div>`).join('')}</div>`
+      : `<div class="show"><figure><img src="/photo/${T().code}/${x.id}" alt=""><figcaption>${esc(byName(x.by))} · ${new Date(x.at).toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' })}</figcaption></figure></div>`));
 }
 function pregled() {
   const t = T(), ms = myMatches();
   if (look) { const m = t.matches.find(x => x.id === look); if (m) return `<p><button class="link" onclick="look=null;render(true)">← natrag</button></p>${matchView(m, false)}`; }
   const ti = teamOf(S.you);
   return `<h2 class="center">Moje igre</h2>
-    <div class="box"><h3 style="margin-top:0">${ti >= 0 ? suit(ti, 's') + esc(tn(ti)) : 'Sjediš sa strane'}</h3>
+    <div class="box"><h3 style="margin-top:0">${ti >= 0 ? ticon(ti, 's') + esc(tn(ti)) : 'Sjediš sa strane'}</h3>
     ${ms.length ? ms.map(m => { const mine = T().teams[m.a].players.includes(S.you) ? 0 : 1, opp = side(m, 1 - mine), tot = totals(m.hands);
       const res = m.w == null ? '<span class="cyan">u tijeku</span>' : m.w === -1 ? 'neriješeno' : m.w === mine ? '<span class="gold">pobjeda</span>' : '<span class="pink">poraz</span>';
       return `<button class="btn pick" onclick="look='${m.id}';render(true)"><span>K${m.round} · vs ${esc(tn(opp))}</span><span>${gw(m, mine)}:${gw(m, 1 - mine)} ${res}</span></button>`; }).join('')
@@ -624,7 +850,7 @@ function pregled() {
 function podium(t, small) {
   const r = t.ranking, slots = [[r[1], 2], [r[0], 1], [r[2], 3]].filter(([i]) => i != null);
   return `<div class="podium ${small ? 'small' : ''}">${slots.map(([i, k]) => `<div class="pod p${k}">
-      <div class="who">${suit(i, small ? '' : 'l')}<div class="nm ${k === 1 ? 'gold' : ''}">${esc(tn(i))}</div><div class="pl">${esc(t.teams[i].players.map(pn).join(' & '))}</div></div>
+      <div class="who">${ticon(i, small ? '' : 'l')}<div class="nm ${k === 1 ? 'gold' : ''}">${esc(tn(i))}</div><div class="pl">${esc(t.teams[i].players.map(pn).join(' & '))}</div></div>
       <div class="blk">${k}</div></div>`).join('')}</div>`;
 }
 
@@ -671,7 +897,7 @@ function hostScreen() {
     for (const p of t.players) { const q = partnerOf(p.id); if (q && !seen.has(p.id)) { seen.add(p.id); seen.add(q); pairs.push([p.id, q]); } }
     return `${hostHead(t)}<div class="stack">
       <div class="kolo"><h2>Biranje partnera</h2><div class="big" id="cd" style="font-size:160px"></div><p class="mute">sekundi</p></div>
-      <div class="cols2"><div class="box"><h2>Timovi (${pairs.length})</h2>${pairs.map(([a, b], i) => `<p>${suit(i, 's')}<span class="gold">${esc(t.tnames[a] || 'bez imena')}</span> – ${esc(pn(a))} & ${esc(pn(b))}</p>`).join('') || '<p class="mute">–</p>'}</div>
+      <div class="cols2"><div class="box"><h2>Timovi (${pairs.length})</h2>${pairs.map(([a, b]) => `<p>${t.ticons?.[a] ? iconImg(t.ticons[a], 's') : '<span class="noicon"></span>'}<span class="gold">${esc(t.tnames[a] || 'bez imena')}</span> – ${esc(pn(a))} & ${esc(pn(b))}${t.tdone?.[a] ? ' ' + CHECK : ''}</p>`).join('') || '<p class="mute">–</p>'}</div>
         <div class="box"><h2>Bez para</h2><div class="chips">${t.players.filter(p => !seen.has(p.id)).map(p => `<span class="chip">${esc(p.name)}</span>`).join('')}</div>
           <p class="mute small">Kad istekne vrijeme, igrači bez para dobivaju nasumičnog partnera.</p></div></div></div>`;
   }
@@ -688,8 +914,8 @@ function matchCard(m, i = 0) { // i: its place in the list, so the boxes come in
   const label = [`Kolo ${m.round}`, poolName(m)].filter(Boolean).join(' · ');
   const res = i => m.w === i ? 'w' : m.w != null && m.w !== -1 ? 'l' : ''; // a draw dims nobody
   const body = `<div class="vs">
-      <span class="nm ${res(0)}">${esc(tn(m.a))}${suit(m.a)}</span><span class="pt ${res(0)}">${tot[0]}</span><span class="x">vs<b title="dobivene igre">${gw(m, 0)} : ${gw(m, 1)}</b></span>
-      <span class="pt ${res(1)}">${tot[1]}</span><span class="nm ${res(1)}">${suit(m.b)}${esc(tn(m.b))}</span></div>`;
+      <span class="nm ${res(0)}">${esc(tn(m.a))}${ticon(m.a)}</span><span class="pt ${res(0)}">${tot[0]}</span><span class="x">vs<b title="dobivene igre">${gw(m, 0)} : ${gw(m, 1)}</b></span>
+      <span class="pt ${res(1)}">${tot[1]}</span><span class="nm ${res(1)}">${ticon(m.b)}${esc(tn(m.b))}</span></div>`;
   return `<div class="match ${state}" style="--i:${i}"><div class="side"><div class="st ${m.pool === 'F' ? 'gold' : ''}">${label}</div><div class="st">${st}</div></div>${body}
     <div class="side r"><span class="badge ${state}">${badge}</span></div></div>`;
 }
@@ -697,20 +923,21 @@ function matchCard(m, i = 0) { // i: its place in the list, so the boxes come in
 // Liga table: win 2 points, draw 1; the arrow shows places gained (green) or lost (red) in the latest round.
 const mvCell = r => r.mv == null ? '' : r.mv > 0 ? `<span class="up">↑${r.mv}</span>` : r.mv < 0 ? `<span class="down">↓${-r.mv}</span>` : '<span class="same">–</span>';
 const ligaTable = t => `<div class="box"><h2>Tablica</h2><table class="tbl"><tr><th>#</th><th></th><th class="name">Tim</th><th>Odigrano</th><th>Pobjede</th><th>Neriješeno</th><th>+/−</th><th>Bodovi</th></tr>
-  ${t.table.map((r, k) => `<tr data-team="${r.i}"><td>${k + 1}</td><td class="mv">${mvCell(r)}</td><td class="name">${suit(r.i, 's')}${esc(tn(r.i))}</td><td>${r.p}</td><td>${r.w}</td><td>${r.n ?? 0}</td><td>${r.d > 0 ? '+' : ''}${r.d}</td><td class="pts">${r.pts ?? 2 * r.w}</td></tr>`).join('')}</table></div>`;
+  ${t.table.map((r, k) => `<tr data-team="${r.i}"><td>${k + 1}</td><td class="mv">${mvCell(r)}</td><td class="name">${ticon(r.i, 's')}${esc(tn(r.i))}</td><td>${r.p}</td><td>${r.w}</td><td>${r.n ?? 0}</td><td>${r.d > 0 ? '+' : ''}${r.d}</td><td class="pts">${r.pts ?? 2 * r.w}</td></tr>`).join('')}</table></div>`;
 
 function hostPlay() {
   const t = T(), cur = t.matches.filter(m => m.round === t.round); // during a round: only its matches
   return `<div class="stack">
     <div class="kolo"><h2>Kolo ${t.round}</h2><p class="mute">${esc(fmtName(t.format))} · do ${t.target} · kod ${t.code}${t.out ? ` · sa strane: ${esc(pn(t.out))}` : ''}</p>
-      ${waiting() ? `<p><button class="link" onclick="act({type:'startNow'})">počni odmah (preskoči odbrojavanje)</button></p>` : ''}</div>
+      ${waiting() ? `<p style="font-size:30px;margin:6px 0 0">Partije počinju za <span class="big gold scd" style="font-size:52px">${startsIn()}</span> s · sjednite za svoje stolove</p>
+        <p><button class="link" onclick="act({type:'startNow'})">počni odmah (preskoči odbrojavanje)</button></p>` : ''}</div>
     <div class="matches ${cur.length > 4 ? 'many' : ''}">${cur.map((m, i) => matchCard(m, i)).join('')}</div></div>`;
 }
 
 function hostDone() {
   const t = T(), rest = t.ranking.slice(3);
   return `<div class="stack"><div class="kolo"><h2>Pobjednici turnira</h2></div>${podium(t)}
-    ${rest.length ? `<div class="box rest">${rest.map((i, k) => `<p>${k + 4}. ${suit(i, 's')}${esc(tn(i))} <span class="mute small">${esc(t.teams[i].players.map(pn).join(' & '))}</span></p>`).join('')}</div>` : ''}
+    ${rest.length ? `<div class="box rest">${rest.map((i, k) => `<p>${k + 4}. ${ticon(i, 's')}${esc(tn(i))} <span class="mute small">${esc(t.teams[i].players.map(pn).join(' & '))}</span></p>`).join('')}</div>` : ''}
     ${t.format === 'liga' ? ligaTable(t) : twoBrackets(t) ? bracketPair(t, null)
       : `<div class="box bbox"><h2>Kostur turnira</h2>${board(t)}</div>`}</div>`;
 }
@@ -773,7 +1000,7 @@ function bracketBox(n, anim, style = '') {
   const tot = n.m && (games ? [0, 1].map(i => gw(n.m, i)) : totals(n.m.hands)); // best of three: games won
   const rows = n.teams.length ? n.teams.map((i, k) => {
     const res = !done ? '' : n.m.w === k ? 'win' : 'lose';
-    return `<div class="bchip ${res} ${res === 'lose' && anim === n.r ? 'fade' : ''}">${n.drop?.[k] ? '<i class="drop">↓</i>' : ''}${suit(i, 's')}<span class="nm">${esc(tn(i))}</span><b>${n.m ? tot[k] : 'slobodni'}</b></div>`;
+    return `<div class="bchip ${res} ${res === 'lose' && anim === n.r ? 'fade' : ''}">${n.drop?.[k] ? '<i class="drop">↓</i>' : ''}${ticon(i, 's')}<span class="nm">${esc(tn(i))}</span><b>${n.m ? tot[k] : 'slobodni'}</b></div>`;
   }).join('') : '<div class="bchip"></div><div class="bchip"></div>';
   const cls = !n.teams.length ? 'tbd' : !n.m ? 'bye' : n.m.w == null ? 'live' : '';
   return `<div class="bn ${cls} ${n.fin ? 'fin' : ''} ${anim != null && n.r === anim + 1 ? 'nw' : ''}" style="left:${n.x}px;top:${n.y}px;width:${BW}px;${style}">${rows}</div>`;
@@ -847,7 +1074,7 @@ function bracketBoard(t, anim, only) {
 // out and next round's matches fade in. Liga: the table rows slide to their new places.
 function startInter(prevT) {
   clearTimeout(inter?.timer); clearInterval(inter?.flip); // two quick rounds in a row: show the latest one
-  inter = { round: prevT.round, prevOrder: prevT.table?.map(r => r.i), view: 'W' }; // set at once: holds back other renders
+  inter = { round: prevT.round, view: 'W' }; // set at once: holds back other renders
   const it = inter;
   if (splitBrackets(T())) it.flip = setInterval(() => fadeSwap('.bbox', () => { if (inter !== it) return; it.view = it.view === 'W' ? 'L' : 'W'; enter = 'box'; render(true); }), 30000);
   fadeSwap('#app .stack', () => {
@@ -871,10 +1098,12 @@ function interScreen() {
     ${t.format === 'liga' ? ligaTable(t) : twoBrackets(t) && !splitBrackets(t) ? bracketPair(t, inter.round)
       : `<div class="box bbox fit">${board(t, inter.round, splitBrackets(t) ? inter.view : null)}</div>`}</div>`;
 }
+// Each row slides from where its team stood before the whole round (not just before its last partija): the server's mv,
+// the same number as the ↑ ↓ arrows. Before round 1 everyone had 0 points and the table was in team order.
 function slideRows() {
-  const rows = $$('.tbl tr[data-team]'), h = rows[0]?.offsetHeight || 0;
+  const rows = $$('.tbl tr[data-team]'), h = rows[0]?.offsetHeight || 0, table = T().table ?? [];
   rows.forEach((row, now) => {
-    const was = inter.prevOrder?.indexOf(+row.dataset.team) ?? now;
+    const i = +row.dataset.team, mv = table.find(r => r.i === i)?.mv, was = mv != null ? now + mv : inter.round === 1 ? i : now;
     if (was < 0 || was === now) return;
     row.style.transform = `translateY(${(was - now) * h}px)`; row.classList.add('fly');
     setTimeout(() => { row.style.transition = 'transform 1.2s ease-in-out'; row.style.transform = ''; }, 1200);
@@ -883,6 +1112,7 @@ function slideRows() {
 }
 
 // ---------- start ----------
+if (Q.has('spotify')) { err = Q.get('spotify'); history.replaceState(null, '', '/?host'); } // Spotify login came back with a problem
 if (HOST) {
   if (me.code) listen(); else hostNew().catch(() => {});
   setInterval(() => fetch('/ping').catch(() => {}), 5 * 60e3); // keeps the free Render server from sleeping mid-tournament

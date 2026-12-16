@@ -163,4 +163,8 @@ function sortPlayers(rows, { sort = 'w', desc = true, filter = '', min = 0 } = {
   return rows.filter(r => !STAT[filter] || STAT[filter](r.s) >= min).sort((a, b) => (desc ? -cmp(a, b) : cmp(a, b)) || byName(a, b));
 }
 
-if (typeof module !== 'undefined') module.exports = { scoreHand, totals, winner, firstDealer, hash, mergeCloud, validBackup, bracket, seedOrder, thirdPlace, roundRobin, matchList, standings, champion, liveWins, sortPlayers, HAND };
+// Team icons (Bela turnir): the four suits, then dečko, dama, kralj and as of each suit (pixel portraits in icons/).
+const ICONS = ['H', 'K', 'P', 'T', ...['H', 'K', 'P', 'T'].flatMap(s => ['J', 'Q', 'K', 'A'].map(c => s + c))];
+const iconSrc = id => ICONS.includes(id) ? (id.length === 1 ? `suits/${id}.png` : `icons/${id}.png`) : 'suits/H.png';
+
+if (typeof module !== 'undefined') module.exports = { ICONS, iconSrc, scoreHand, totals, winner, firstDealer, hash, mergeCloud, validBackup, bracket, seedOrder, thirdPlace, roundRobin, matchList, standings, champion, liveWins, sortPlayers, HAND };

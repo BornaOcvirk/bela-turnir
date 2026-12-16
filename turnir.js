@@ -1,8 +1,8 @@
 // Tournament state machine. Pure: the server calls act() and pushes views; test.js drives it directly.
 // T = { code, hostToken, format: 'kup' | 'nokaut' | 'liga', target, phase: 'lobby' | 'teams' | 'play' | 'done',
 //       players: [{ id, name, token, x, y, bot? }], picks: { pid: pid } (a partner request; mutual = a team, locked),
-//       tnames: { pid: name }, deadline, out: pid | null,
-//       teams: [{ name, players: [pid, pid], losses, byes }], round, startAt, sched, seq, matches: [match], champ }
+//       tnames: { pid: name }, ticons: { pid: icon }, tdone: { pid: true } (the pair confirmed; partners share all three), deadline, out: pid | null,
+//       teams: [{ name, icon, players: [pid, pid], losses, byes }], round, startAt, sched, seq, matches: [match], champ }
 // startAt: when the current round's matches begin, a minute after the draw, so everyone can find their opponents.
 // match = { id, round, pool, a, b, scorer: pid, hands, belot, prev, confirms: [pid], disputed, w }
 //   hands/belot: the game being played; prev: [{ hands, belot, w }] games already won in this match. Kup and nokaut
@@ -11,7 +11,9 @@
 //   pool: kup 'W' upper / 'L' lower / 'F' final; nokaut null / 'S' semifinal / 'F' final / 'B' for 3rd place; liga null
 // seq (nokaut): the round-1 slots in bracket order, [a, b] a match or [a] a bye.
 // In a match, team index 0 is m.a and 1 is m.b (hands store scores in that order, like MI/VI in Bela Blok).
-const { scoreHand, totals, winner, roundRobin, HAND } = require('./public/bela.js');
+// Music: songs = [{ id, uri, name, artist, img, ms, by, at, votes: [pid] }] wish list, most votes first; nextUp = the song
+// already handed to Spotify's queue; playing = what Spotify plays now; musicOn = the host pressed play.
+const { scoreHand, totals, winner, roundRobin, HAND, ICONS } = require('./public/bela.js');
 
 const TEAM_SECONDS = +process.env.TEAM_SECONDS || 60, START_SECONDS = +(process.env.START_SECONDS ?? 60), MAX_PLAYERS = 64, ZV = [20, 50, 100, 150, 200];
 
@@ -21,8 +23,9 @@ const shuffle = (a, rnd) => { a = [...a]; for (let i = a.length - 1; i > 0; i--)
 const newId = rnd => Math.floor(rnd() * 36 ** 8).toString(36);
 
 function create(code, hostToken) {
-  return { code, hostToken, date: Date.now(), format: 'kup', target: 1001, phase: 'lobby', players: [], picks: {}, tnames: {}, deadline: null,
-    out: null, teams: [], round: 0, startAt: null, sched: null, seq: null, matches: [], champ: null };
+  return { code, hostToken, date: Date.now(), format: 'kup', target: 1001, phase: 'lobby', players: [], picks: {}, tnames: {}, ticons: {}, tdone: {}, deadline: null,
+    out: null, teams: [], round: 0, startAt: null, sched: null, seq: null, matches: [], champ: null,
+    songs: [], nextUp: null, playing: null, musicOn: false };
 }
 
 function join(T, name, token, rnd) {
@@ -49,12 +52,14 @@ function formTeams(T, rnd, now = Date.now()) {
   const rest = shuffle(ids.filter(p => !used.has(p)), rnd);
   T.out = rest.length % 2 ? rest.pop() : null;
   for (let i = 0; i < rest.length; i += 2) pairs.push([rest[i], rest[i + 1]]);
-  const taken = new Set();
+  const taken = new Set(), ticons = T.ticons ?? {}, chosen = new Set(pairs.map(([p]) => ticons[p]).filter(Boolean));
+  const free = shuffle(ICONS.filter(x => !chosen.has(x)), rnd); // teams that didn't choose get one nobody took
   T.teams = shuffle(pairs, rnd).map((players, i) => { // the shuffle is the random draw of opponents
     let base = players.map(p => T.tnames[p]).find(Boolean) || `Tim ${i + 1}`, name = base;
     for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${base} ${k}`;
     taken.add(name.toLowerCase());
-    return { name, players, losses: 0, byes: 0 };
+    const icon = ticons[players[0]] || free.pop() || ICONS[i % ICONS.length]; // more teams than icons: some repeat
+    return { name, icon, players, losses: 0, byes: 0 };
   });
   if (T.format === 'liga') {
     const n = T.teams.length, per = Math.floor(n / 2), all = roundRobin(n);
@@ -200,9 +205,71 @@ function checkHand(h) {
   return { caller: h.caller, cards, zv, bela: [0, 0], stiglja, score, fell };
 }
 
+// ---------- music ----------
+const MAX_WAITING = 3, MAX_SONGS = 150, QUEUE_AT = 15000; // songs a player may have waiting; hand the next song over 15 s before the end
+// Most votes first; on a tie, whoever asked first.
+const songOrder = T => [...T.songs].sort((a, b) => b.votes.length - a.votes.length || a.at - b.at);
+const trackOk = t => t && /^spotify:track:[A-Za-z0-9]{10,30}$/.test(t.uri) && [t.name, t.artist].every(x => typeof x === 'string' && x.length <= 200)
+  && (t.img === null || (typeof t.img === 'string' && t.img.startsWith('https://') && t.img.length <= 300)) && Number.isFinite(t.ms);
+function songAct(T, who, body, now, rnd) {
+  const host = who === 'host', s = T.songs.find(x => x.id === body.song);
+  switch (body.type) {
+    case 'addSong': { // the server puts in body.track from its own Spotify search, never what the phone sent
+      const t = body.track;
+      if (!trackOk(t)) err('Nepoznata pjesma');
+      if ([...T.songs, T.nextUp, T.playing].some(x => x?.uri === t.uri)) err('Ta pjesma je već na popisu');
+      if (!host && T.songs.filter(x => x.by === who).length >= MAX_WAITING) err(`Možeš imati najviše ${MAX_WAITING} pjesme na čekanju`);
+      if (T.songs.length >= MAX_SONGS) err('Popis je pun');
+      const { uri, name, artist, img, ms } = t;
+      T.songs.push({ id: newId(rnd), uri, name, artist, img, ms, by: who, at: now, votes: host ? [] : [who] });
+      return;
+    }
+    case 'vote': {
+      if (host) err('Glasaju igrači');
+      if (!s) err('Te pjesme više nema na popisu');
+      if (s.by === who) err('Za svoju pjesmu si već glasao');
+      s.votes = s.votes.includes(who) ? s.votes.filter(v => v !== who) : [...s.votes, who];
+      return;
+    }
+    case 'delSong':
+      if (!s) err('Te pjesme više nema na popisu');
+      if (!host && s.by !== who) err('Možeš maknuti samo svoju pjesmu');
+      T.songs = T.songs.filter(x => x !== s);
+      return;
+    case 'music': if (!host) err('Glazbu pali organizator'); T.musicOn = !!body.on; return;
+  }
+}
+// One look at Spotify (st = { uri, name, artist, img, ms, progress, playing } or null: nothing open) decides the next
+// step: 'play' (start the top song now) or 'queue' (hand it over before the current one ends). The song moves from the
+// list to nextUp at once; the server puts it back with unstep() if Spotify refuses.
+function musicStep(T, st) {
+  if (st?.uri) {
+    if (T.nextUp?.uri === st.uri) { T.playing = T.nextUp; T.nextUp = null; }
+    else if (T.playing?.uri !== st.uri) { const { uri, name, artist, img, ms } = st; T.playing = { uri, name, artist, img, ms, by: null }; } // played from Spotify itself
+  }
+  if (!T.musicOn) return null;
+  // stopped: nothing open, at the end of a song, or back at its very start (where Spotify stops after a song the app
+  // started, when nothing was queued yet). Paused in the middle is left alone.
+  const stopped = !st?.playing && (!st?.uri || st.progress < 1000 || st.ms - st.progress < 3000);
+  if (stopped && T.nextUp) return { step: 'play', song: T.nextUp }; // handed over, but Spotify stopped before it: start it
+  const top = songOrder(T)[0];
+  if (!top || T.nextUp) return null;
+  const step = stopped ? 'play' : st?.playing && st.ms - st.progress < QUEUE_AT ? 'queue' : null;
+  if (step) { T.songs = T.songs.filter(x => x !== top); T.nextUp = top; }
+  return step && { step, song: top };
+}
+// ⏭: straight to the song that is next (handed over or most voted); null = nothing waiting, let Spotify skip.
+function skipStep(T) {
+  const song = T.nextUp ?? songOrder(T)[0];
+  if (song && song !== T.nextUp) { T.songs = T.songs.filter(x => x !== song); T.nextUp = song; }
+  return song ?? null;
+}
+function unstep(T, song) { if (T.nextUp === song) { T.nextUp = null; T.songs.push(song); } }
+
 // who = 'host' or a player id. Throws Error with a Croatian message on a bad request.
 function act(T, who, body, now, rnd) {
   const host = who === 'host';
+  if (['addSong', 'vote', 'delSong', 'music'].includes(body.type)) return songAct(T, who, body, now, rnd);
   if (body.type === 'settings') {
     if (!host || T.phase !== 'lobby') err('Krivi trenutak');
     if (!['kup', 'nokaut', 'liga'].includes(body.format)) err('Krivi format');
@@ -234,6 +301,23 @@ function act(T, who, body, now, rnd) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) err('Krivi podaci');
     const clamp = v => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
     p.x = clamp(x); p.y = clamp(y);
+    return;
+  }
+  if (body.type === 'tdone') { // the pair is done with name and icon (both optional); on: false to change them again
+    if (host || T.phase !== 'teams') err('Krivi trenutak');
+    const q = partnerOf(T, who);
+    if (!q) err('Prvo odaberi partnera');
+    T.tdone ??= {}; T.tdone[who] = T.tdone[q] = body.on !== false;
+    return;
+  }
+  if (body.type === 'ticon') { // a team picks its icon; one icon per team
+    if (host || T.phase !== 'teams') err('Krivi trenutak');
+    const q = partnerOf(T, who), icon = body.icon;
+    if (!q) err('Prvo odaberi partnera');
+    if (!ICONS.includes(icon)) err('Krivi znak');
+    T.ticons ??= {};
+    if (Object.entries(T.ticons).some(([p, x]) => x === icon && p !== who && p !== q)) err('Taj znak je već uzeo drugi tim');
+    T.ticons[who] = T.ticons[q] = icon;
     return;
   }
   if (['pick', 'accept', 'decline', 'tname'].includes(body.type)) {
@@ -299,8 +383,8 @@ function act(T, who, body, now, rnd) {
 
 // The teams phase ends on its own when the minute is up.
 function tick(T, now, rnd) {
-  // no waiting for the clock once every human has a partner and a team name (with only bots: straight away)
-  const ready = () => T.players.every(p => p.bot || (partnerOf(T, p.id) && T.tnames[p.id]));
+  // no waiting for the clock once every human has a partner and their pair confirmed (with only bots: straight away)
+  const ready = () => T.players.every(p => p.bot || (partnerOf(T, p.id) && T.tdone?.[p.id]));
   if (T.phase === 'teams' && (now >= T.deadline || ready())) { formTeams(T, rnd, now); return true; }
   return false;
 }
@@ -364,7 +448,8 @@ function botStep(T, now, rnd) {
 }
 
 // What phones and the host screen get: everything except the secret tokens.
-const view = T => ({ ...T, hostToken: undefined, players: T.players.map(({ id, name, bot, x, y }) => ({ id, name, bot, x, y })),
+const view = T => ({ ...T, hostToken: undefined, songs: songOrder(T), players: T.players.map(({ id, name, bot, x, y }) => ({ id, name, bot, x, y })),
   table: T.format === 'liga' && T.teams.length ? tableWithMoves(T) : null, ranking: T.phase === 'done' ? ranking(T) : null });
 
-module.exports = { create, join, act, tick, botStep, decided, formTeams, kupPairs, nokautPairs, standings, ranking, partnerOf, view, cleanName, TEAM_SECONDS, START_SECONDS };
+module.exports = { ICONS, skipStep, create, join, act, tick, botStep, decided, formTeams, kupPairs, nokautPairs, standings, ranking, partnerOf, view, cleanName,
+  songOrder, musicStep, unstep, trackOk, TEAM_SECONDS, START_SECONDS };

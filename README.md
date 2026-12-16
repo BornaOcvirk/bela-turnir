@@ -17,6 +17,22 @@ i to jedinstveno na turniru.
    Kad je u kupu puno timova, gornja i donja grana se izmjenjuju svakih 30 sekundi.
 5. Na mobitelu **Pregled turnira** pokazuje tvoje igre; dodir otvara cijeli zapisnik igre (ruke, zvanja, štiglja, pad).
 
+## Glazba (Spotify) i slike
+Na mobitelu **☰ → Glazba**: igrači traže pjesme i dodaju ih na popis (najviše 3 na čekanju po igraču) i glasaju ♥ za tuđe.
+Pjesma s najviše glasova ide sljedeća: aplikacija je preda Spotifyju ~15 s prije kraja trenutne. Na velikom ekranu dolje:
+što svira, sljedeće 3 pjesme i ▶ ⏸ ⏭.
+
+**☰ → Fotke**: *Slikaj* otvara kameru, slika odmah ide u zajedničku galeriju. Na velikom ekranu nova slika iskoči u kutu,
+a **Galerija** pokazuje sve slike (prezentacija ili mreža, organizator može obrisati sliku) i **preuzmi sve (.zip)**.
+Slike su samo u memoriji servera – **preuzmi ih prije kraja večeri**, nestaju kad se server ponovno pokrene.
+
+Postavljanje Spotifyja (jednom, treba **Spotify Premium**):
+1. [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) → **Create app**, označi **Web API**, i dodaj Redirect URI-je:
+   `https://bela-turnir.onrender.com/spotify/callback` i `http://127.0.0.1:3000/spotify/callback` (za probu na računalu).
+2. Kopiraj **Client ID** → Render → bela-turnir → **Environment** → `SPOTIFY_CLIENT_ID` = taj ID → Save (server se sam ponovno pokrene).
+3. Na turniru: otvori Spotify na računalu (ili bilo gdje), na velikom ekranu **Poveži Spotify**, pa **▶ Pusti**.
+   Na računalu se za probu otvara `http://127.0.0.1:3000/?host` (Spotify ne prima „localhost”).
+
 ## Pokretanje
 ```
 npm install
@@ -41,7 +57,8 @@ ima sigurnosnu kopiju i sam vraća turnir (igrači samo pričekaju par sekundi).
 
 ## Datoteke
 - `turnir.js` – pravila turnira (timovi, dvostruki kup, nokaut, liga, na 2 dobivene, odbrojavanje, botovi, potvrde) · `test.js` – provjera
-- `render.yaml` – postavke za Render · `server.js` – Node server (HTTP + Server-Sent Events), jedina ovisnost je `qrcode`
+- `render.yaml` – postavke za Render · `server.js` – Node server (HTTP + Server-Sent Events, slike, zip), jedina ovisnost je `qrcode`
+- `spotify.js` – prijava na Spotify (PKCE, bez tajnog ključa), traženje pjesama i upravljanje reprodukcijom
 - `public/index.html` – cijela aplikacija (ekran organizatora `/?host` i mobitel `/?c=KOD`)
 - `public/bela.js` – bodovanje, kopija iz Bela Bloka
 - `make-suits.py` – pikselizirane boje (`public/suits/`) iz crteža u Bela online · font VT323 (SIL OFL)

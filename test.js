@@ -36,6 +36,20 @@ const open = T => T.matches.filter(m => m.w == null);
   assert.throws(() => Tn.act(T, a.id, { type: 'settings', format: 'kup', target: 1001 }, 0, rnd), /trenutak/);
 }
 
+// A taken icon: refused for another pair
+{
+  const T = lobby(8), [a, b, c, d] = T.players.map(p => p.id);
+  Tn.act(T, a, { type: 'pick', pid: b }, 0, rnd); Tn.act(T, b, { type: 'accept', pid: a }, 0, rnd);
+  Tn.act(T, c, { type: 'pick', pid: d }, 0, rnd); Tn.act(T, d, { type: 'accept', pid: c }, 0, rnd);
+  Tn.act(T, a, { type: 'ticon', icon: 'H' }, 0, rnd);
+  assert.throws(() => Tn.act(T, c, { type: 'ticon', icon: 'H' }, 0, rnd), /drugi tim/);
+}
+// 32 teams, 20 icons: everyone still gets a valid one
+{
+  const T = lobby(64); Tn.tick(T, 1e9, rnd);
+  assert(T.teams.length === 32 && T.teams.every(x => Tn.ICONS.includes(x.icon)));
+  assert.strictEqual(new Set(T.teams.slice(0, 20).map(x => x.icon)).size, 20);
+}
 // Teams: mutual picks pair up and share a team name, the rest pair at random, odd count leaves exactly one out.
 {
   const T = lobby(7);
@@ -45,6 +59,13 @@ const open = T => T.matches.filter(m => m.w == null);
   Tn.act(T, p2, { type: 'pick', pid: p3 }, 0, rnd); // not mutual
   Tn.act(T, p1, { type: 'tname', name: 'Asovi' }, 0, rnd);
   assert.strictEqual(T.tnames[p0], 'Asovi');
+  // icons: only a pair can choose, partners share it, another team can't take it, a bad id is refused
+  assert.throws(() => Tn.act(T, p2, { type: 'ticon', icon: 'TA' }, 0, rnd), /partnera/);
+  assert.throws(() => Tn.act(T, p0, { type: 'ticon', icon: '../x' }, 0, rnd), /Krivi znak/);
+  Tn.act(T, p0, { type: 'ticon', icon: 'TA' }, 0, rnd);
+  assert.strictEqual(T.ticons[p1], 'TA');
+  Tn.act(T, p1, { type: 'ticon', icon: 'PQ' }, 0, rnd);
+  assert.strictEqual(T.ticons[p0], 'PQ');
   assert.throws(() => Tn.act(T, p0, { type: 'pick', pid: p0 }, 0, rnd));
   assert.strictEqual(Tn.tick(T, 59999, rnd), false);
   assert.strictEqual(Tn.tick(T, 60000, rnd), true);
@@ -53,6 +74,9 @@ const open = T => T.matches.filter(m => m.w == null);
   const t = T.teams.find(x => x.players.includes(p0));
   assert.deepStrictEqual([...t.players].sort(), [p0, p1].sort());
   assert.strictEqual(t.name, 'Asovi');
+  assert.strictEqual(t.icon, 'PQ');
+  assert.strictEqual(new Set(T.teams.map(x => x.icon)).size, 3); // the others got different icons
+  assert(T.teams.every(x => Tn.ICONS.includes(x.icon)));
   const all = T.teams.flatMap(x => x.players).concat(T.out);
   assert.strictEqual(new Set(all).size, 7);
   assert.strictEqual(new Set(T.teams.map(x => x.name.toLowerCase())).size, 3);
@@ -353,9 +377,17 @@ for (const format of ['kup', 'nokaut', 'liga']) {
   assert(!Tn.tick(T, 0, rnd));                                                       // the human has no partner yet
   const bot = T.players.find(p => p.bot && !Tn.partnerOf(T, p.id)).id;
   Tn.act(T, me.id, { type: 'pick', pid: bot }, 0, rnd); Tn.botStep(T, 0, rnd);
-  assert(!Tn.tick(T, 0, rnd));                                                       // partner, but no team name yet
   Tn.act(T, me.id, { type: 'tname', name: 'Asovi' }, 0, rnd);
+  Tn.act(T, me.id, { type: 'ticon', icon: 'HK' }, 0, rnd);
+  assert(!Tn.tick(T, 0, rnd));                                                       // name and icon, but not confirmed
+  Tn.act(T, me.id, { type: 'ticon', icon: 'TA' }, 0, rnd);                           // so the icon can still change
+  Tn.act(T, me.id, { type: 'tdone' }, 0, rnd);
+  Tn.act(T, me.id, { type: 'tdone', on: false }, 0, rnd);                            // "promijeni": not done any more
+  assert(!Tn.tick(T, 0, rnd));
+  Tn.act(T, me.id, { type: 'ticon', icon: 'HK' }, 0, rnd);
+  Tn.act(T, me.id, { type: 'tdone' }, 0, rnd);
   assert(Tn.tick(T, 0, rnd));
+  assert.strictEqual(T.teams.find(t => t.players.includes(me.id)).icon, 'HK');
   assert.strictEqual(T.out, null);
   assert(T.teams.some(t => t.name === 'Asovi' && t.players.includes(me.id)));
 }
@@ -400,6 +432,70 @@ for (const format of ['kup', 'nokaut', 'liga']) {
   for (const x of open(T)) play(T, x, 0);
   const v = Tn.view(T).table, before = Tn.standings(T, T.round - 2).map(r => r.i); // T.round is already the next round
   assert(v.every((r, k) => r.mv === before.indexOf(r.i) - k));
+}
+// Music: limits, duplicates, votes, order, delete rights, and the step that feeds Spotify one song at a time.
+{
+  const T = lobby(4), [p1, p2, p3] = T.players.map(p => p.id);
+  const tr = k => ({ uri: 'spotify:track:' + 'abcdefghij' + k, name: 'Pjesma ' + k, artist: 'Izvođač', img: null, ms: 200000 });
+  const add = (who, k, now = k) => Tn.act(T, who, { type: 'addSong', track: tr(k) }, now, rnd);
+  add(p1, 1); add(p1, 2); add(p1, 3);
+  assert.throws(() => add(p1, 4), /najviše 3/);
+  assert.throws(() => add(p2, 1), /već na popisu/);
+  assert.throws(() => Tn.act(T, p2, { type: 'addSong', track: { ...tr(5), uri: 'javascript:alert(1)' } }, 0, rnd), /Nepoznata/);
+  add(p2, 5, 10); add('host', 6, 11);
+  const id = k => T.songs.find(s => s.name === 'Pjesma ' + k).id;
+  assert.deepStrictEqual(Tn.songOrder(T).map(s => s.name), ['Pjesma 1', 'Pjesma 2', 'Pjesma 3', 'Pjesma 5', 'Pjesma 6']); // 1 vote each (host 0), then time
+  Tn.act(T, p2, { type: 'vote', song: id(3) }, 0, rnd); Tn.act(T, p3, { type: 'vote', song: id(3) }, 0, rnd);
+  assert.strictEqual(Tn.songOrder(T)[0].name, 'Pjesma 3');
+  Tn.act(T, p3, { type: 'vote', song: id(3) }, 0, rnd); // a second tap takes the vote back
+  assert.strictEqual(T.songs.find(s => s.id === id(3)).votes.length, 2);
+  assert.throws(() => Tn.act(T, p1, { type: 'vote', song: id(1) }, 0, rnd), /već glasao/);
+  assert.throws(() => Tn.act(T, 'host', { type: 'vote', song: id(1) }, 0, rnd), /Glasaju igrači/);
+  assert.throws(() => Tn.act(T, p2, { type: 'delSong', song: id(1) }, 0, rnd), /samo svoju/);
+  Tn.act(T, p1, { type: 'delSong', song: id(1) }, 0, rnd);
+  Tn.act(T, 'host', { type: 'delSong', song: id(5) }, 0, rnd);
+  assert.deepStrictEqual(Tn.songOrder(T).map(s => s.name), ['Pjesma 3', 'Pjesma 2', 'Pjesma 6']);
+  assert.throws(() => Tn.act(T, p1, { type: 'music', on: true }, 0, rnd), /organizator/);
+  // Spotify step: nothing while the music is off; then start, queue near the end, and follow what Spotify plays
+  assert.strictEqual(Tn.musicStep(T, null), null);
+  Tn.act(T, 'host', { type: 'music', on: true }, 0, rnd);
+  let a = Tn.musicStep(T, null);
+  assert.deepStrictEqual([a.step, a.song.name, T.nextUp.name, T.songs.length], ['play', 'Pjesma 3', 'Pjesma 3', 2]);
+  a = Tn.musicStep(T, null);                       // still nothing playing: start that same song, take no other
+  assert.deepStrictEqual([a.step, a.song.name, T.songs.length], ['play', 'Pjesma 3', 2]);
+  const st = (k, progress, playing = true) => ({ ...tr(k), progress, playing });
+  assert.strictEqual(Tn.musicStep(T, st(3, 1000)), null);
+  assert.strictEqual(T.playing.name, 'Pjesma 3'); assert.strictEqual(T.nextUp, null);
+  assert.strictEqual(Tn.musicStep(T, st(3, 100000)), null);                   // middle of the song
+  assert.strictEqual(Tn.musicStep(T, st(3, 120000, false)), null);            // paused in the middle: leave it alone
+  a = Tn.musicStep(T, st(3, 190000));                                          // 10 s left: hand over the next one
+  assert.deepStrictEqual([a.step, a.song.name], ['queue', 'Pjesma 2']);
+  Tn.unstep(T, a.song);                                                        // Spotify said no: back on the list
+  assert.strictEqual(T.nextUp, null); assert(T.songs.some(s => s.name === 'Pjesma 2'));
+  a = Tn.musicStep(T, st(3, 195000));
+  Tn.musicStep(T, st(2, 500));
+  assert.strictEqual(T.playing.name, 'Pjesma 2');
+  Tn.musicStep(T, { uri: 'spotify:track:zzzzzzzzzzzz', name: 'Nešto drugo', artist: 'X', img: null, ms: 1000, progress: 0, playing: true });
+  assert.strictEqual(T.playing.name, 'Nešto drugo'); // played straight from Spotify: still shown
+  // Pjesma 6 was handed over in that song's last seconds, but Spotify stopped back at its start: start Pjesma 6
+  assert.strictEqual(T.nextUp.name, 'Pjesma 6');
+  a = Tn.musicStep(T, { uri: 'spotify:track:zzzzzzzzzzzz', name: 'Nešto drugo', artist: 'X', img: null, ms: 1000, progress: 0, playing: false });
+  assert.deepStrictEqual([a.step, a.song.name], ['play', 'Pjesma 6']);
+  Tn.musicStep(T, st(6, 300));
+  assert.strictEqual(T.playing.name, 'Pjesma 6');
+  // ⏭ goes to the most-voted song; with nothing waiting it leaves the skip to Spotify
+  Tn.act(T, p1, { type: 'addSong', track: tr(7) }, 0, rnd);
+  assert.strictEqual(Tn.skipStep(T).name, 'Pjesma 7'); assert.strictEqual(T.nextUp.name, 'Pjesma 7');
+  assert.strictEqual(Tn.skipStep(T).name, 'Pjesma 7');  // pressed twice: the same song, not the one after
+  Tn.musicStep(T, st(7, 0)); T.songs = [];
+  assert.strictEqual(Tn.skipStep(T), null);
+  // a song the app started ran out, nothing was queued (the list was empty then), Spotify stopped at its start;
+  // a song added afterwards starts on the next check
+  assert.strictEqual(Tn.musicStep(T, st(7, 0, false)), null);
+  Tn.act(T, p1, { type: 'addSong', track: tr(8) }, 0, rnd);
+  a = Tn.musicStep(T, st(7, 0, false));
+  assert.deepStrictEqual([a.step, a.song.name], ['play', 'Pjesma 8']);
+  assert.deepStrictEqual(Tn.view(T).songs.map(s => s.name), Tn.songOrder(T).map(s => s.name));
 }
 function four4(T, m) { return [...T.teams[m.a].players, ...T.teams[m.b].players]; }
 

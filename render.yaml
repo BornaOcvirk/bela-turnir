@@ -7,3 +7,6 @@ services:
     buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /ping
+    envVars:
+      - key: SPOTIFY_CLIENT_ID # from developer.spotify.com (see README); without it the music part is hidden
+        sync: false
